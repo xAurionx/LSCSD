@@ -7,8 +7,8 @@ function SheriffSection() {
         <div className="sheriff-content">
           <div className="sheriff-image">
             <img 
-              src="/assets/sheriff-luna.jpg" 
-              alt="Sheriff Robert G. Luna" 
+              src="/assets/sheriff.jpg" 
+              alt="Sheriff Rowan Constable" 
               onError={(e) => {
                 e.target.style.display = 'none';
                 e.target.nextElementSibling.style.display = 'flex';
@@ -19,10 +19,10 @@ function SheriffSection() {
             </div>
           </div>
           <div className="sheriff-info">
-            <h2>SHERIFF ROBERT G. LUNA</h2>
+            <h2>SHERIFF ROWAN CONSTABLE</h2>
             <p>
-              Sheriff Robert G. Luna is the 34th Sheriff of Los Angeles County. Sheriff Luna commands the largest Sheriff's 
-              Department in the United States, with nearly 18,000 budgeted-sworn and professional staff.
+              Sheriff Rowan Constable is the current Sheriff of Los Santos County. Sheriff Constable commands the Los Santos County Sheriff's 
+              Department, serving and protecting the citizens of Blaine County and the greater Los Santos area with dedication and integrity.
             </p>
             <div className="sheriff-buttons">
               <a href="#mission" className="btn-sheriff">

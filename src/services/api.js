@@ -87,39 +87,39 @@ export const socialMediaAPI = {
 function getDefaultServices() {
   return [
     {
-      icon: 'fas fa-balance-scale',
-      title: 'OPERACIONES DE CUSTODIA',
-      description: 'Información sobre los Servicios de Custodia para el Área del Condado de Los Ángeles: direcciones de cárceles, números de contacto, programación de visitas.',
+      image: '/assets/home1.jpg',
+      title: 'CUSTODY OPERATIONS',
+      description: 'Custody Services information for the Los Santos County Area. Jail addresses, contact numbers, visitation scheduling and other custody related services.',
       link: '#custody'
     },
     {
-      icon: 'fas fa-building',
-      title: 'ESTACIONES DE PATRULLA',
-      description: 'Localiza la comisaría del Sheriff del Condado de Los Ángeles que patrulla tu zona.',
+      image: '/assets/home2.jpg',
+      title: 'PATROL STATIONS',
+      description: 'Find the Los Santos County Sheriff station that patrols your area. You will find contact numbers, addresses, and news for your area.',
       link: '#stations'
     },
     {
-      icon: 'fas fa-gavel',
-      title: 'SERVICIOS JUDICIALES',
-      description: 'Los servicios judiciales incluyen: juzgados, oficinas de la función pública y centros de inspección de vehículos.',
+      image: '/assets/home3.jpg',
+      title: 'COURT SERVICES',
+      description: 'Court Services include court locations, Civil service offices, vehicle inspection sites.',
       link: '#court'
     },
     {
-      icon: 'fas fa-user-plus',
-      title: 'ÚNETE AL LASD',
-      description: 'El Departamento del Sheriff busca personas cualificadas que deseen iniciar su carrera en la aplicación de la ley.',
+      image: '/assets/home4.jpg',
+      title: 'JOIN LSCSD',
+      description: 'The Los Santos County Sheriff\'s Department is searching for qualified individuals looking to begin their career in the diverse field of law enforcement as a Deputy Sheriff or Professional Staff.',
       link: '#careers'
     },
     {
-      icon: 'fas fa-file-alt',
-      title: 'REGISTROS E IDENTIFICACIÓN',
-      description: 'Las responsabilidades incluyen el archivo, la retención y la divulgación de los registros del Departamento.',
+      image: '/assets/home5.jpg',
+      title: 'RECORDS AND IDENTIFICATION',
+      description: 'Records and ID responsibilities include archival, retention, and release of the Department\'s records, providing comprehensive documentation services for Los Santos County.',
       link: '#records'
     },
     {
-      icon: 'fas fa-eye',
-      title: 'TRANSPARENCIA',
-      description: 'El Departamento cree en la transparencia respecto a sus actividades y labores policiales.',
+      image: '/assets/home6.jpg',
+      title: 'TRANSPARENCY',
+      description: 'The Los Santos County Sheriff\'s Department believes in being forthcoming regarding our activities and policing efforts. Transparency allows honest analysis related to the quality of our work and builds trust within the communities we serve.',
       link: '#transparency'
     }
   ]
@@ -130,22 +130,22 @@ function getDefaultNews() {
     {
       image: '/assets/news1.jpg',
       date: '2025-11-21',
-      title: 'Deposite fondos en línea para los reclusos',
-      excerpt: 'A partir del lunes 28 de julio de 2025, el Departamento del Sheriff comenzará a recibir depósitos en línea.',
+      title: 'Online Inmate Deposit System Now Available',
+      excerpt: 'Starting Monday, July 28th 2025, the Sheriff\'s Department will begin accepting online deposits for Los Santos County inmates.',
       link: '#news1'
     },
     {
       image: '/assets/news2.jpg',
       date: '2025-11-15',
-      title: 'Nuevas iniciativas de seguridad comunitaria',
-      excerpt: 'El Departamento del Sheriff anuncia nuevos programas para fortalecer la relación con la comunidad.',
+      title: 'New Community Safety Initiatives',
+      excerpt: 'The Sheriff\'s Department announces new programs to strengthen relationships with Los Santos County communities.',
       link: '#news2'
     },
     {
       image: '/assets/news3.jpg',
       date: '2025-11-10',
-      title: 'Actualización sobre programas de prevención',
-      excerpt: 'Conozca los últimos desarrollos en nuestros programas de prevención del delito.',
+      title: 'Crime Prevention Program Updates',
+      excerpt: 'Learn about the latest developments in our crime prevention programs throughout Los Santos County.',
       link: '#news3'
     }
   ]
@@ -155,32 +155,32 @@ function getDefaultSocialPosts(platform) {
   const instagram = [
     {
       image: '/assets/instagram1.jpg',
-      text: 'El Departamento del Sheriff extiende sus condolencias al Departamento de Policía de Alhambra por el fallecimiento del oficial Alec Sanders.',
+      text: 'The Los Santos County Sheriff\'s Department extends condolences to the LSPD for the loss of Officer Davis. Our thoughts are with his family and colleagues.',
       date: '2025-11-21'
     },
     {
       image: '/assets/instagram2.jpg',
-      text: 'Agradecemos a todos los miembros de nuestra comunidad por su apoyo continuo. Juntos hacemos la diferencia.',
+      text: 'We thank all members of our Los Santos community for your continued support. Together we make a difference.',
       date: '2025-11-20'
     },
     {
       image: '/assets/instagram3.jpg',
-      text: 'Nuestro compromiso es servir y proteger a todos los residentes del Condado de Los Ángeles.',
+      text: 'Our commitment is to serve and protect all residents of Los Santos County.',
       date: '2025-11-19'
     }
   ]
 
   const twitter = [
     {
-      text: 'Se esperan más lluvias. Siga los consejos de seguridad y regístrese para recibir alertas de emergencia.',
+      text: 'Heavy weather expected in Los Santos County. Follow safety guidelines and register for emergency alerts.',
       date: '2025-11-20'
     },
     {
-      text: 'Recordatorio: Si necesita conducir durante la tormenta, hágalo despacio y con precaución.',
+      text: 'Reminder: If you need to drive during the storm, do so slowly and with caution. Stay safe, Los Santos.',
       date: '2025-11-19'
     },
     {
-      text: 'Gracias a todos los que participaron en nuestro evento comunitario de seguridad.',
+      text: 'Thanks to everyone who participated in our community safety event in Sandy Shores.',
       date: '2025-11-18'
     }
   ]

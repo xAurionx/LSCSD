@@ -22,7 +22,7 @@ function Header({ isScrolled }) {
       <div className="header-main">
         <div className="container nav-container">
           <div className="logo">
-            <img src="/assets/logo.png" alt="LASD Logo" onError={(e) => e.target.style.display = 'none'} />
+            <img src="/assets/logo.png" alt="LSSD Logo" onError={(e) => e.target.style.display = 'none'} />
           </div>
           <nav className="main-nav">
             <button 
@@ -35,12 +35,12 @@ function Header({ isScrolled }) {
               <span></span>
             </button>
             <ul className={`nav-menu ${menuOpen ? 'active' : ''}`}>
-              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, '#inicio')}>Inicio</a></li>
-              <li><a href="#servicios" onClick={(e) => handleLinkClick(e, '#servicios')}>Servicios</a></li>
-              <li><a href="#carreras" onClick={(e) => handleLinkClick(e, '#carreras')}>Carreras</a></li>
-              <li><a href="#transparencia" onClick={(e) => handleLinkClick(e, '#transparencia')}>Transparencia</a></li>
-              <li><a href="#noticias" onClick={(e) => handleLinkClick(e, '#noticias')}>Noticias</a></li>
-              <li><a href="#contacto" onClick={(e) => handleLinkClick(e, '#contacto')}>Contacto</a></li>
+              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, '#inicio')}>Home</a></li>
+              <li><a href="#servicios" onClick={(e) => handleLinkClick(e, '#servicios')}>Services</a></li>
+              <li><a href="#carreras" onClick={(e) => handleLinkClick(e, '#carreras')}>Careers</a></li>
+              <li><a href="#transparencia" onClick={(e) => handleLinkClick(e, '#transparencia')}>Transparency</a></li>
+              <li><a href="#noticias" onClick={(e) => handleLinkClick(e, '#noticias')}>News</a></li>
+              <li><a href="#contacto" onClick={(e) => handleLinkClick(e, '#contacto')}>Contact</a></li>
             </ul>
           </nav>
         </div>

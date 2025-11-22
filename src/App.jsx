@@ -6,6 +6,7 @@ import SheriffSection from './components/SheriffSection'
 import ServicesSection from './components/ServicesSection'
 import SocialMediaSection from './components/SocialMediaSection'
 import NewsSection from './components/NewsSection'
+import SiteLinks from './components/SiteLinks'
 import Footer from './components/Footer'
 import './styles/App.css'
 
@@ -30,6 +31,7 @@ function App() {
       <ServicesSection />
       <SocialMediaSection />
       <NewsSection />
+      <SiteLinks />
       <Footer />
     </div>
   )
