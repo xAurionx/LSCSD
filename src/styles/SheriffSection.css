@@ -1,0 +1,114 @@
+/* Sheriff Section */
+.sheriff-section {
+  padding: 80px 20px;
+  background: #354920;
+  color: white;
+}
+
+.sheriff-content {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 50px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.sheriff-image {
+  position: relative;
+}
+
+.sheriff-image img {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.sheriff-placeholder {
+  width: 100%;
+  max-width: 400px;
+  height: 500px;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5rem;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.sheriff-info h2 {
+  color: white;
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.sheriff-info p {
+  color: white;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  margin-bottom: 30px;
+}
+
+.sheriff-buttons {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.btn-sheriff {
+  background: #00a8e8;
+  color: white;
+  padding: 15px 30px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.btn-sheriff:hover {
+  background: #0088c4;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 168, 232, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 968px) {
+  .sheriff-content {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .sheriff-image img,
+  .sheriff-placeholder {
+    margin: 0 auto;
+  }
+
+  .sheriff-buttons {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .sheriff-section {
+    padding: 60px 20px;
+  }
+
+  .sheriff-info h2 {
+    font-size: 2rem;
+  }
+
+  .sheriff-info p {
+    font-size: 1rem;
+  }
+
+  .btn-sheriff {
+    font-size: 0.8rem;
+    padding: 12px 20px;
+  }
+}
