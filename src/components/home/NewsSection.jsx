@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { newsAPI } from '../services/api'
+import { newsAPI } from '../../services/api'
 import NewsCard from './NewsCard'
-import '../styles/NewsSection.css'
+import '../../styles/home/NewsSection.css'
 
 function NewsSection() {
   const [news, setNews] = useState([])

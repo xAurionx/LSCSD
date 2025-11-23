@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import '../styles/Header.css'
+import { Link, useNavigate } from 'react-router-dom'
+import '../../styles/layout/Header.css'
 
 function Header({ isScrolled }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const navigate = useNavigate()
 
   const toggleMenu = () => {
     setMenuOpen(!menuOpen)
@@ -17,12 +19,20 @@ function Header({ isScrolled }) {
     }
   }
 
+  const handleServicesClick = (e) => {
+    e.preventDefault()
+    setMenuOpen(false)
+    navigate('/services')
+  }
+
   return (
     <header className={`main-header ${isScrolled ? 'scrolled' : ''}`}>
       <div className="header-main">
         <div className="container nav-container">
           <div className="logo">
-            <img src="/assets/logo.png" alt="LSSD Logo" onError={(e) => e.target.style.display = 'none'} />
+            <Link to="/">
+              <img src="/assets/logo.png" alt="LSSD Logo" onError={(e) => e.target.style.display = 'none'} />
+            </Link>
           </div>
           <nav className="main-nav">
             <button 
@@ -35,12 +45,11 @@ function Header({ isScrolled }) {
               <span></span>
             </button>
             <ul className={`nav-menu ${menuOpen ? 'active' : ''}`}>
-              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, '#inicio')}>Home</a></li>
-              <li><a href="#servicios" onClick={(e) => handleLinkClick(e, '#servicios')}>Services</a></li>
-              <li><a href="#carreras" onClick={(e) => handleLinkClick(e, '#carreras')}>Careers</a></li>
-              <li><a href="#transparencia" onClick={(e) => handleLinkClick(e, '#transparencia')}>Transparency</a></li>
-              <li><a href="#noticias" onClick={(e) => handleLinkClick(e, '#noticias')}>News</a></li>
-              <li><a href="#contacto" onClick={(e) => handleLinkClick(e, '#contacto')}>Contact</a></li>
+              <li><Link to="/" onClick={() => setMenuOpen(false)}>TU LSCSD</Link></li>
+              <li><a href="#servicios" onClick={handleServicesClick}>SERVICIOS</a></li>
+              <li><a href="#noticias" onClick={(e) => handleLinkClick(e, '#noticias')}>NOTICIAS</a></li>
+              <li><a href="#joinlssd" onClick={(e) => handleLinkClick(e, '#joinlssd')}>¡ESTAMOS CONTRATANDO!</a></li>
+              <li><a href="#contacto" onClick={(e) => handleLinkClick(e, '#contacto')}>CONTÁCTANOS</a></li>
             </ul>
           </nav>
         </div>

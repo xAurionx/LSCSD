@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { socialMediaAPI } from '../services/api'
+import { socialMediaAPI } from '../../services/api'
 import SocialPost from './SocialPost'
-import '../styles/SocialMediaSection.css'
+import '../../styles/home/SocialMediaSection.css'
 
 function SocialMediaSection() {
   const [instagramPosts, setInstagramPosts] = useState([])

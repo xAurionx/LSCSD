@@ -1,6 +1,4 @@
-import '../styles/VideoBanner.css'
-
-import '../styles/VideoBanner.css'
+import '../../styles/home/VideoBanner.css'
 
 function VideoBanner() {
   return (

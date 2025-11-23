@@ -1,11 +1,11 @@
-import '../styles/Hero.css'
+import '../../styles/home/Hero.css'
 
 function Hero() {
   return (
     <>
       <section className="hiring-banner">
         <div className="container">
-          <p>NOW HIRING - VIEW THE SWORN AND CIVILIAN POSITIONS AVAILABLE</p>
+          <p>¡ESTAMOS CONTRATANDO! REVISA NUESTRAS POSICIONES DISPONIBLES</p>
         </div>
       </section>
     </>

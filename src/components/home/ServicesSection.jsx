@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
-import { servicesAPI } from '../services/api'
+import { servicesAPI } from '../../services/api'
 import ServiceCard from './ServiceCard'
-import '../styles/ServicesSection.css'
-import '../styles/ServicesSection.css'
+import '../../styles/home/ServicesSection.css'
 
 function ServicesSection() {
   const [services, setServices] = useState([])

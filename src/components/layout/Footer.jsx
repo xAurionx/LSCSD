@@ -1,4 +1,4 @@
-import '../styles/Footer.css'
+import '../../styles/layout/Footer.css'
 
 function Footer() {
   return (
@@ -7,10 +7,10 @@ function Footer() {
         <div className="footer-content">
           <div className="footer-contact">
             <p><i className="fas fa-building"></i> Los Santos County Sheriff's Department</p>
-            <p><i className="fas fa-map-marker-alt"></i> 1200 Prosperity St, Paleto Bay, Los Santos County</p>
-            <p><i className="fas fa-phone"></i> (555) 0199</p>
+            <p><i className="fas fa-map-marker-alt"></i> Davis Sheriff's Station, 301 Innocence Boulevard, Davis, SA90220</p>
+            <p><i className="fas fa-phone"></i> 901</p>
           </div>
-          <div className="footer-social">
+          {/* <div className="footer-social">
             <a href="https://twitter.com/LASDHQ" target="_blank" rel="noopener noreferrer">
               <i className="fab fa-twitter"></i>
             </a>
@@ -23,7 +23,7 @@ function Footer() {
             <a href="https://www.youtube.com/user/LACountySheriff/" target="_blank" rel="noopener noreferrer">
               <i className="fab fa-youtube"></i>
             </a>
-          </div>
+          </div> */}
         </div>
       </div>
       

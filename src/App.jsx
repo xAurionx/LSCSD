@@ -1,14 +1,30 @@
 import { useState, useEffect } from 'react'
-import Header from './components/Header'
-import VideoBanner from './components/VideoBanner'
-import Hero from './components/Hero'
-import SheriffSection from './components/SheriffSection'
-import ServicesSection from './components/ServicesSection'
-import SocialMediaSection from './components/SocialMediaSection'
-import NewsSection from './components/NewsSection'
-import SiteLinks from './components/SiteLinks'
-import Footer from './components/Footer'
+import { Routes, Route } from 'react-router-dom'
+import Header from './components/layout/Header'
+import Footer from './components/layout/Footer'
+import SiteLinks from './components/layout/SiteLinks'
+import VideoBanner from './components/home/VideoBanner'
+import Hero from './components/home/Hero'
+import SheriffSection from './components/home/SheriffSection'
+import ServicesSection from './components/home/ServicesSection'
+import SocialMediaSection from './components/home/SocialMediaSection'
+import NewsSection from './components/home/NewsSection'
+import ServicesDetail from './components/pages/ServicesDetail'
 import './styles/App.css'
+
+function HomePage() {
+  return (
+    <>
+      <VideoBanner />
+      <Hero />
+      <SheriffSection />
+      <ServicesSection />
+      <SocialMediaSection />
+      <NewsSection />
+      <SiteLinks />
+    </>
+  )
+}
 
 function App() {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -25,13 +41,10 @@ function App() {
   return (
     <div className="App">
       <Header isScrolled={isScrolled} />
-      <VideoBanner />
-      <Hero />
-      <SheriffSection />
-      <ServicesSection />
-      <SocialMediaSection />
-      <NewsSection />
-      <SiteLinks />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/services" element={<ServicesDetail />} />
+      </Routes>
       <Footer />
     </div>
   )

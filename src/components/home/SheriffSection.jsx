@@ -1,4 +1,4 @@
-import '../styles/SheriffSection.css'
+import '../../styles/home/SheriffSection.css'
 
 function SheriffSection() {
   return (
@@ -21,15 +21,17 @@ function SheriffSection() {
           <div className="sheriff-info">
             <h2>SHERIFF ROWAN CONSTABLE</h2>
             <p>
-              Sheriff Rowan Constable is the current Sheriff of Los Santos County. Sheriff Constable commands the Los Santos County Sheriff's 
-              Department, serving and protecting the citizens of Blaine County and the greater Los Santos area with dedication and integrity.
+              El Sheriff Rowan Constable es el 35º Sheriff del Condado de Los 
+              Santos. El Sheriff Constable dirige el Departamento del Sheriff más 
+              grande de Estados Unidos, con casi 18 000 empleados juramentados y 
+              profesionales en plantilla.
             </p>
             <div className="sheriff-buttons">
               <a href="#mission" className="btn-sheriff">
-                MISSION, CREED, AND CORE VALUES
+                MISIÓN, CREDO Y VALORES FUNDAMENTALES
               </a>
               <a href="#bio" className="btn-sheriff">
-                EXECUTIVE STAFF BIOGRAPHIES
+                BIOGRAFÍAS DEL PERSONAL EJECUTIVO
               </a>
             </div>
           </div>
