@@ -5,43 +5,43 @@ const services = [
   {
     id: 1,
     image: '/assets/home1.jpg',
-    title: 'CUSTODY OPERATIONS',
-    description: 'Custody Services information for the Los Santos County Area. Jail addresses, contact numbers, visitation scheduling and other custody related services.',
+    title: 'OPERACIONES DE CUSTODIA',
+    description: 'Información sobre servicios de custodia para el área del Condado de Los Santos. Direcciones de cárceles, números de contacto, programación de visitas y otros servicios relacionados con la custodia.',
     link: '#custody'
   },
   {
     id: 2,
     image: '/assets/home2.jpg',
-    title: 'PATROL STATIONS',
-    description: 'Find the Los Santos County Sheriff station that patrols your area. You will find contact numbers, addresses, and news for your area.',
+    title: 'ESTACIONES DE PATRULLA',
+    description: 'Encuentra la estación del Sheriff del Condado de Los Santos que patrulla tu área. Encontrarás números de contacto, direcciones y noticias para tu área.',
     link: '#stations'
   },
   {
     id: 3,
     image: '/assets/home3.jpg',
-    title: 'COURT SERVICES',
-    description: 'Court Services include court locations, Civil service offices, vehicle inspection sites.',
+    title: 'SERVICIOS JUDICIALES',
+    description: 'Los servicios judiciales incluyen ubicaciones de tribunales, oficinas de servicios civiles, sitios de inspección de vehículos.',
     link: '#court'
   },
   {
     id: 4,
     image: '/assets/home4.jpg',
-    title: 'JOIN LSCSD',
-    description: 'The Los Santos County Sheriff\'s Department is searching for qualified individuals looking to begin their career in the diverse field of law enforcement as a Deputy Sheriff or Professional Staff.',
+    title: 'ÚNETE A LSCSD',
+    description: 'El Departamento del Sheriff del Condado de Los Santos está buscando personas calificadas que deseen comenzar su carrera en el diverso campo de la aplicación de la ley como Sheriff Adjunto o Personal Profesional.',
     link: '#careers'
   },
   {
     id: 5,
     image: '/assets/home5.jpg',
-    title: 'RECORDS AND IDENTIFICATION',
-    description: 'Records and ID responsibilities include archival, retention, and release of the Department\'s records, providing comprehensive documentation services for Los Santos County.',
+    title: 'REGISTROS E IDENTIFICACIÓN',
+    description: 'Las responsabilidades de Registros e Identificación incluyen el archivo, la retención y la liberación de los registros del Departamento, proporcionando servicios de documentación completos para el Condado de Los Santos.',
     link: '#records'
   },
   {
     id: 6,
     image: '/assets/home6.jpg',
-    title: 'TRANSPARENCY',
-    description: 'The Los Santos County Sheriff\'s Department believes in being forthcoming regarding our activities and policing efforts. Transparency allows honest analysis related to the quality of our work and builds trust within the communities we serve.',
+    title: 'TRANSPARENCIA',
+    description: 'El Departamento del Sheriff del Condado de Los Santos cree en ser transparente respecto a nuestras actividades y esfuerzos policiales. La transparencia permite un análisis honesto relacionado con la calidad de nuestro trabajo y construye confianza dentro de las comunidades a las que servimos.',
     link: '#transparency'
   }
 ]

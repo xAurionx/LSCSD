@@ -10,6 +10,8 @@ import ServicesSection from './components/home/ServicesSection'
 import SocialMediaSection from './components/home/SocialMediaSection'
 import NewsSection from './components/home/NewsSection'
 import ServicesDetail from './components/pages/ServicesDetail'
+import StationsPage from './components/pages/StationsPage'
+import JoinPage from './components/pages/JoinPage'
 import './styles/App.css'
 
 function HomePage() {
@@ -44,6 +46,8 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/services" element={<ServicesDetail />} />
+        <Route path="/stations" element={<StationsPage />} />
+        <Route path="/join" element={<JoinPage />} />
       </Routes>
       <Footer />
     </div>

@@ -1,0 +1,313 @@
+.join-page {
+  min-height: 100vh;
+}
+
+/* Banner */
+.join-banner {
+  height: 500px;
+  background: url('/assets/join-banner.jpg') center/cover no-repeat;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.banner-overlay {
+  background: rgba(53, 73, 32, 0.85);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.banner-overlay h1 {
+  font-size: 4rem;
+  font-weight: 700;
+  color: #FFD700;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.banner-overlay p {
+  font-size: 1.5rem;
+  color: white;
+  max-width: 800px;
+  line-height: 1.6;
+}
+
+/* Descripción del trabajo */
+.job-description {
+  padding: 80px 0;
+  background-color: #f5f5f5;
+}
+
+.job-description .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.job-description h2 {
+  font-size: 2.5rem;
+  color: #354920;
+  text-align: center;
+  margin-bottom: 40px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.description-content {
+  max-width: 900px;
+  margin: 0 auto 60px;
+}
+
+.description-content p {
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: #333;
+  margin-bottom: 25px;
+  text-align: justify;
+}
+
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+  margin-top: 50px;
+}
+
+.benefit-card {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.benefit-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.benefit-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
+}
+
+.benefit-card h3 {
+  font-size: 1.3rem;
+  color: #354920;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.benefit-card p {
+  font-size: 1rem;
+  color: #666;
+  line-height: 1.6;
+}
+
+/* Requisitos */
+.requirements-section {
+  padding: 80px 0;
+  background: white;
+}
+
+.requirements-section .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.requirements-section h2 {
+  font-size: 2.5rem;
+  color: #354920;
+  text-align: center;
+  margin-bottom: 50px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.requirements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 40px;
+  margin-bottom: 50px;
+}
+
+.requirement-category {
+  background: #f8f9fa;
+  padding: 30px;
+  border-radius: 8px;
+  border-left: 5px solid #354920;
+}
+
+.requirement-category h3 {
+  font-size: 1.5rem;
+  color: #354920;
+  margin-bottom: 25px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.requirement-category ul {
+  list-style: none;
+  padding: 0;
+}
+
+.requirement-category li {
+  font-size: 1.05rem;
+  color: #333;
+  margin-bottom: 15px;
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.6;
+}
+
+.requirement-category .check {
+  color: #354920;
+  font-weight: 700;
+  margin-right: 12px;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.additional-info {
+  background: linear-gradient(135deg, #354920 0%, #4a6b2c 100%);
+  color: white;
+  padding: 40px;
+  border-radius: 8px;
+  margin-bottom: 50px;
+}
+
+.additional-info h3 {
+  font-size: 1.8rem;
+  margin-bottom: 20px;
+  color: #FFD700;
+  font-weight: 600;
+}
+
+.additional-info p {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: white;
+}
+
+.apply-button-container {
+  text-align: center;
+  padding: 40px 0;
+}
+
+.apply-button {
+  background: linear-gradient(135deg, #FFD700 0%, #d4af37 100%);
+  color: #354920;
+  font-size: 1.3rem;
+  font-weight: 700;
+  padding: 20px 60px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.apply-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+  background: linear-gradient(135deg, #d4af37 0%, #FFD700 100%);
+}
+
+.apply-button:active {
+  transform: translateY(-1px);
+}
+
+.disclaimer {
+  margin-top: 20px;
+  font-size: 0.9rem;
+  color: #666;
+  font-style: italic;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .banner-overlay h1 {
+    font-size: 2.5rem;
+  }
+
+  .banner-overlay p {
+    font-size: 1.2rem;
+  }
+
+  .job-description,
+  .requirements-section {
+    padding: 50px 0;
+  }
+
+  .job-description h2,
+  .requirements-section h2 {
+    font-size: 2rem;
+  }
+
+  .description-content p {
+    font-size: 1rem;
+  }
+
+  .benefits-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .requirements-grid {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .apply-button {
+    font-size: 1.1rem;
+    padding: 18px 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .join-banner {
+    height: 350px;
+  }
+
+  .banner-overlay h1 {
+    font-size: 2rem;
+  }
+
+  .banner-overlay p {
+    font-size: 1rem;
+  }
+
+  .job-description h2,
+  .requirements-section h2 {
+    font-size: 1.6rem;
+  }
+
+  .requirement-category {
+    padding: 20px;
+  }
+
+  .additional-info {
+    padding: 25px;
+  }
+
+  .apply-button {
+    font-size: 1rem;
+    padding: 15px 30px;
+    width: 100%;
+  }
+}

@@ -25,6 +25,18 @@ function Header({ isScrolled }) {
     navigate('/services')
   }
 
+  const handleStationsClick = (e) => {
+    e.preventDefault()
+    setMenuOpen(false)
+    navigate('/stations')
+  }
+
+  const handleJoinClick = (e) => {
+    e.preventDefault()
+    setMenuOpen(false)
+    navigate('/join')
+  }
+
   return (
     <header className={`main-header ${isScrolled ? 'scrolled' : ''}`}>
       <div className="header-main">
@@ -47,8 +59,9 @@ function Header({ isScrolled }) {
             <ul className={`nav-menu ${menuOpen ? 'active' : ''}`}>
               <li><Link to="/" onClick={() => setMenuOpen(false)}>TU LSCSD</Link></li>
               <li><a href="#servicios" onClick={handleServicesClick}>SERVICIOS</a></li>
+              <li><a href="#estaciones" onClick={handleStationsClick}>ESTACIONES</a></li>
               <li><a href="#noticias" onClick={(e) => handleLinkClick(e, '#noticias')}>NOTICIAS</a></li>
-              <li><a href="#joinlssd" onClick={(e) => handleLinkClick(e, '#joinlssd')}>¡ESTAMOS CONTRATANDO!</a></li>
+              <li><a href="#joinlssd" onClick={handleJoinClick}>¡ESTAMOS CONTRATANDO!</a></li>
               <li><a href="#contacto" onClick={(e) => handleLinkClick(e, '#contacto')}>CONTÁCTANOS</a></li>
             </ul>
           </nav>
