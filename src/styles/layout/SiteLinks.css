@@ -1,8 +1,7 @@
 /* Site Links Section */
 .site-links {
-  background: #354920;
   padding: 60px 0;
-  color: white;
+  color: #333;
 }
 
 .links-grid {
@@ -12,7 +11,7 @@
 }
 
 .links-column h4 {
-  color: white;
+  color: #354920;
   font-size: 1.2rem;
   margin-bottom: 20px;
   font-weight: 700;
@@ -31,7 +30,7 @@
 }
 
 .links-column a {
-  color: rgba(255, 255, 255, 0.8);
+  color: #666;
   text-decoration: none;
   font-size: 0.95rem;
   transition: all 0.3s ease;

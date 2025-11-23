@@ -5,39 +5,39 @@ function ServicesDetail() {
   const services = [
     {
       icon: 'fas fa-shield-alt',
-      title: 'Firearms Administration',
-      description: 'Information on PF, CCW, GC, LEO CCW and HL licenses. Find guides and application forms.',
+      title: 'Administración de Armas de Fuego',
+      description: 'Información sobre licencias PF, CCW, GC, LEO CCW y HL. Encuentra guías y formularios de solicitud.',
       link: '#firearms'
     },
     {
       icon: 'fas fa-file-alt',
-      title: 'Submit a Crime Report',
-      description: 'Report non-emergency crimes or provide information about suspicious activities online.',
+      title: 'Enviar un Informe de Delito',
+      description: 'Reporta delitos no urgentes o proporciona información sobre actividades sospechosas en línea.',
       link: '#report'
     },
     {
       icon: 'fas fa-heart',
-      title: 'LGBTQ+ Community',
-      description: 'Our commitment and resources dedicated to serving and protecting the LGBTQ+ community with respect.',
+      title: 'Comunidad LGBTQ+',
+      description: 'Nuestro compromiso y recursos dedicados a servir y proteger a la comunidad LGBTQ+ con respeto.',
       link: '#lgbtq'
     },
     {
-      icon: 'fas fa-car',
-      title: 'Vehicle Inspection',
-      description: 'Schedule vehicle inspections and find authorized inspection stations in Los Santos County.',
-      link: '#vehicle'
-    },
-    {
       icon: 'fas fa-users',
-      title: 'Community Programs',
-      description: 'Learn about our community outreach programs, neighborhood watch, and crime prevention initiatives.',
+      title: 'Programas Comunitarios',
+      description: 'Conoce nuestros programas de alcance comunitario, vigilancia vecinal e iniciativas de prevención del delito.',
       link: '#community'
     },
     {
-      icon: 'fas fa-handshake',
-      title: 'Victim Services',
-      description: 'Support and resources for victims of crime. Access counseling, legal assistance, and advocacy services.',
-      link: '#victims'
+      icon: 'fa-solid fa-question',
+      title: 'Preguntas Frecuentes (FAQ)',
+      description: 'Encuentra respuestas rápidas a preguntas comunes sobre nuestros servicios y procedimientos.',
+      link: '#faq'
+    },
+    {
+      icon: 'fa-solid fa-gun',
+      title: 'Reportar Arma Perdida o Robada',
+      description: 'Informa de manera segura la pérdida o robo de tu arma de fuego para ayudar a prevenir su uso indebido.',
+      link: '#roboarmas'
     }
   ]
 
@@ -45,8 +45,8 @@ function ServicesDetail() {
     <div className="services-detail">
       <div className="services-detail-header">
         <div className="container">
-          <h1>Our Services</h1>
-          <p>Comprehensive law enforcement services for Los Santos County residents</p>
+          <h1>Servicios</h1>
+          <p>Servicios integrales de aplicación de la ley para los residentes del Condado de Los Santos</p>
         </div>
       </div>
 
@@ -60,7 +60,7 @@ function ServicesDetail() {
               <h3>{service.title}</h3>
               <p>{service.description}</p>
               <a href={service.link} className="service-detail-link">
-                More Information <i className="fas fa-arrow-right"></i>
+                Más Información <i className="fas fa-arrow-right"></i>
               </a>
             </div>
           ))}
@@ -68,10 +68,10 @@ function ServicesDetail() {
 
         <div className="services-detail-actions">
           <Link to="/" className="btn-back">
-            <i className="fas fa-arrow-left"></i> Back to Home
+            <i className="fas fa-arrow-left"></i> Volver a Inicio
           </Link>
           <a href="#contact" className="btn-contact">
-            Contact Us <i className="fas fa-phone"></i>
+            Contáctanos <i className="fas fa-phone"></i>
           </a>
         </div>
       </div>

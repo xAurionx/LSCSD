@@ -19,11 +19,13 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 2px;
+  color: #FFD700;
 }
 
 .services-detail-header p {
   font-size: 1.2rem;
-  opacity: 0.9;
+  opacity: 1;
+  color: white;
 }
 
 /* Services Grid */
