@@ -1,7 +1,7 @@
 .intranet-layout {
   display: flex;
   min-height: 100vh;
-  background: #f5f7fa;
+  background: #1a1d23;
 }
 
 /* Sidebar */
@@ -145,20 +145,21 @@
 
 /* Topbar */
 .intranet-topbar {
-  background: white;
+  background: #242930;
   padding: 20px 30px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   position: sticky;
   top: 0;
   z-index: 100;
+  border-bottom: 1px solid #2c3e50;
 }
 
 .intranet-topbar h1 {
   font-size: 1.8rem;
-  color: #354920;
+  color: #FFD700;
   font-weight: 700;
   margin: 0;
 }
@@ -184,13 +185,13 @@
 
 .user-name {
   font-weight: 600;
-  color: #354920;
+  color: #FFD700;
   font-size: 1rem;
 }
 
 .user-rank {
   font-size: 0.85rem;
-  color: #666;
+  color: #a0a0a0;
 }
 
 /* Content Area */
@@ -199,16 +200,33 @@
   padding: 30px;
 }
 
+/* Intranet Footer */
+.intranet-footer {
+  background: #242930;
+  padding: 20px 30px;
+  text-align: center;
+  border-top: 1px solid #2c3e50;
+  margin-top: auto;
+}
+
+.intranet-footer p {
+  margin: 0;
+  color: #a0a0a0;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
 /* Section Placeholder */
 .section-placeholder {
-  background: white;
+  background: #242930;
   padding: 60px 40px;
   border-radius: 12px;
   text-align: center;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
   font-size: 1.5rem;
-  color: #666;
+  color: #a0a0a0;
   font-weight: 600;
+  border: 1px solid #2c3e50;
 }
 
 /* Responsive Design */

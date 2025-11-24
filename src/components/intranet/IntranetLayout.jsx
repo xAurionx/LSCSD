@@ -136,6 +136,10 @@ function IntranetLayout() {
         <div className="intranet-content">
           {renderSection()}
         </div>
+
+        <footer className="intranet-footer">
+          <p>© 2025 Los Santos County Sheriff's Department</p>
+        </footer>
       </main>
     </div>
   )

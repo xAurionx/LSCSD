@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
 import SiteLinks from './components/layout/SiteLinks'
@@ -35,6 +35,8 @@ function HomePage() {
 
 function App() {
   const [isScrolled, setIsScrolled] = useState(false)
+  const location = useLocation()
+  const isIntranet = location.pathname.startsWith('/intranet')
 
   useEffect(() => {
     const handleScroll = () => {
@@ -47,7 +49,7 @@ function App() {
 
   return (
     <div className="App">
-      <Header isScrolled={isScrolled} />
+      {!isIntranet && <Header isScrolled={isScrolled} />}
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/services" element={<ServicesDetail />} />
@@ -60,7 +62,7 @@ function App() {
         <Route path="/create-character" element={<CreateCharacterPage />} />
         <Route path="/intranet" element={<IntranetLayout />} />
       </Routes>
-      <Footer />
+      {!isIntranet && <Footer />}
     </div>
   )
 }
