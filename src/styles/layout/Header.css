@@ -251,6 +251,7 @@
   font-weight: 500;
   transition: all 0.2s ease;
   border-bottom: 1px solid #f0f0f0;
+  position: relative;
 }
 
 .user-menu-options li:last-child {
@@ -260,6 +261,18 @@
 .user-menu-options li:hover {
   background: #354920;
   color: white;
+}
+
+.user-menu-options li .test-badge {
+  margin-left: auto;
+  background: #ffc107;
+  color: #000;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .user-menu-options li.logout {
