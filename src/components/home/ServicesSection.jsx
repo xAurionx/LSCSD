@@ -4,7 +4,7 @@ import '../../styles/home/ServicesSection.css'
 const services = [
   {
     id: 1,
-    image: '/assets/home1.jpg',
+    image: '/assets/home7.png',
     title: 'OPERACIONES DE CUSTODIA',
     description: 'Información sobre servicios de custodia para el área del Condado de Los Santos. Direcciones de cárceles, números de contacto, programación de visitas y otros servicios relacionados con la custodia.',
     link: '/custody'

@@ -7,7 +7,7 @@ function SheriffSection() {
         <div className="sheriff-content">
           <div className="sheriff-image">
             <img 
-              src="/assets/sheriff.jpg" 
+              src="/assets/sheriffrowan.png" 
               alt="Sheriff Rowan Constable" 
               onError={(e) => {
                 e.target.style.display = 'none';

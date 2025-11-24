@@ -15,6 +15,9 @@ import JoinPage from './components/pages/JoinPage'
 import NewsPage from './components/pages/NewsPage'
 import ContactPage from './components/pages/ContactPage'
 import CustodyPage from './components/pages/CustodyPage'
+import FirearmsPage from './components/pages/FirearmsPage'
+import CreateCharacterPage from './components/pages/CreateCharacterPage'
+import IntranetLayout from './components/intranet/IntranetLayout'
 import './styles/App.css'
 
 function HomePage() {
@@ -53,6 +56,9 @@ function App() {
         <Route path="/news" element={<NewsPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/custody" element={<CustodyPage />} />
+        <Route path="/firearms" element={<FirearmsPage />} />
+        <Route path="/create-character" element={<CreateCharacterPage />} />
+        <Route path="/intranet" element={<IntranetLayout />} />
       </Routes>
       <Footer />
     </div>

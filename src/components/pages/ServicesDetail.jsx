@@ -1,13 +1,21 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import '../../styles/pages/ServicesDetail.css'
 
 function ServicesDetail() {
+  const navigate = useNavigate()
+
   const services = [
     {
       icon: 'fas fa-shield-alt',
       title: 'Administración de Armas de Fuego',
       description: 'Información sobre licencias PF, CCW, GC, LEO CCW y HL. Encuentra guías y formularios de solicitud.',
-      link: '#firearms'
+      link: '/firearms'
+    },
+    {
+      icon: 'fa-solid fa-gun',
+      title: 'Reportar Arma Perdida o Robada',
+      description: 'Informa de manera segura la pérdida o robo de tu arma de fuego para ayudar a prevenir su uso indebido.',
+      link: '#roboarmas'
     },
     {
       icon: 'fas fa-file-alt',
@@ -33,13 +41,17 @@ function ServicesDetail() {
       description: 'Encuentra respuestas rápidas a preguntas comunes sobre nuestros servicios y procedimientos.',
       link: '#faq'
     },
-    {
-      icon: 'fa-solid fa-gun',
-      title: 'Reportar Arma Perdida o Robada',
-      description: 'Informa de manera segura la pérdida o robo de tu arma de fuego para ayudar a prevenir su uso indebido.',
-      link: '#roboarmas'
-    }
+    
   ]
+
+  const handleServiceClick = (link) => {
+    if (link.startsWith('/')) {
+      navigate(link)
+    } else if (link.startsWith('#')) {
+      // Scroll to section (placeholder for future implementation)
+      console.log('Navigate to section:', link)
+    }
+  }
 
   return (
     <div className="services-detail">
@@ -59,9 +71,12 @@ function ServicesDetail() {
               </div>
               <h3>{service.title}</h3>
               <p>{service.description}</p>
-              <a href={service.link} className="service-detail-link">
+              <button 
+                onClick={() => handleServiceClick(service.link)} 
+                className="service-detail-link"
+              >
                 Más Información <i className="fas fa-arrow-right"></i>
-              </a>
+              </button>
             </div>
           ))}
         </div>
