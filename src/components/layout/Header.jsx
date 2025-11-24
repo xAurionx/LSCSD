@@ -40,6 +40,18 @@ function Header({ isScrolled }) {
     navigate('/join')
   }
 
+  const handleNewsClick = (e) => {
+    e.preventDefault()
+    setMenuOpen(false)
+    navigate('/news')
+  }
+
+  const handleContactClick = (e) => {
+    e.preventDefault()
+    setMenuOpen(false)
+    navigate('/contact')
+  }
+
   const toggleUserMenu = () => {
     setUserMenuOpen(!userMenuOpen)
   }
@@ -103,9 +115,9 @@ function Header({ isScrolled }) {
               <li><Link to="/" onClick={() => setMenuOpen(false)}>TU LSCSD</Link></li>
               <li><a href="#servicios" onClick={handleServicesClick}>SERVICIOS</a></li>
               <li><a href="#estaciones" onClick={handleStationsClick}>ESTACIONES</a></li>
-              <li><a href="#noticias" onClick={(e) => handleLinkClick(e, '#noticias')}>NOTICIAS</a></li>
+              <li><a href="#noticias" onClick={handleNewsClick}>NOTICIAS</a></li>
               <li><a href="#joinlssd" onClick={handleJoinClick}>¡ESTAMOS CONTRATANDO!</a></li>
-              <li><a href="#contacto" onClick={(e) => handleLinkClick(e, '#contacto')}>CONTÁCTANOS</a></li>
+              <li><a href="#contacto" onClick={handleContactClick}>CONTÁCTANOS</a></li>
             </ul>
           </nav>
 

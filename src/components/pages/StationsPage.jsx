@@ -4,7 +4,7 @@ const stations = [
   {
     id: 1,
     name: 'Estación de Davis',
-    image: '/assets/station-davis.jpg',
+    image: '/assets/davis-sheriff.png',
     commander: 'Capitán Marcus Williams',
     divisions: [
       'Patrulla General',
@@ -16,8 +16,8 @@ const stations = [
   },
   {
     id: 2,
-    name: 'Estación de Sandy Shores',
-    image: '/assets/station-sandy.jpg',
+    name: 'Estación de Señora',
+    image: '/assets/señora-sheriff.png',
     commander: 'Teniente Sarah Martinez',
     divisions: [
       'Patrulla del Desierto',
@@ -25,12 +25,12 @@ const stations = [
       'Prevención del Crimen',
       'Servicios Comunitarios'
     ],
-    description: 'La Estación de Sandy Shores protege el vasto territorio del desierto de Blaine County. Situada en la región noreste, esta estación cubre grandes extensiones de terreno árido y comunidades rurales. Nuestro equipo está especializado en operaciones en el desierto, rescate en áreas remotas y mantener la seguridad en las zonas más alejadas del condado.'
+    description: 'La Estación de Señora protege el vasto territorio del desierto de Blaine County. Situada en la región noreste, esta estación cubre grandes extensiones de terreno árido y comunidades rurales. Nuestro equipo está especializado en operaciones en el desierto, rescate en áreas remotas y mantener la seguridad en las zonas más alejadas del condado.'
   },
   {
     id: 3,
     name: 'Estación de Paleto Bay',
-    image: '/assets/station-paleto.jpg',
+    image: '/assets/paleto-sheriff.png',
     commander: 'Teniente Robert Johnson',
     divisions: [
       'Patrulla Costera',
@@ -43,7 +43,7 @@ const stations = [
   {
     id: 4,
     name: 'Instalaciones del SEB',
-    image: '/assets/station-seb.jpg',
+    image: '/assets/seb-sheriff.png',
     commander: 'Comandante James Mitchell',
     divisions: [
       'SWAT',

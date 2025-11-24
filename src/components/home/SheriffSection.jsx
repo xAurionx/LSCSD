@@ -27,9 +27,6 @@ function SheriffSection() {
               profesionales en plantilla.
             </p>
             <div className="sheriff-buttons">
-              <a href="#mission" className="btn-sheriff">
-                MISIÓN, CREDO Y VALORES FUNDAMENTALES
-              </a>
               <a href="#bio" className="btn-sheriff">
                 BIOGRAFÍAS DEL PERSONAL EJECUTIVO
               </a>

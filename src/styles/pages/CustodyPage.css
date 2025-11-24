@@ -1,0 +1,447 @@
+.custody-page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding-top: 90px;
+  padding-bottom: 60px;
+}
+
+.custody-header {
+  text-align: center;
+  padding: 60px 20px;
+  background: linear-gradient(135deg, #354920 0%, #4a6b2c 100%);
+  color: white;
+  margin-bottom: 60px;
+}
+
+.custody-header h1 {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: #FFD700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.custody-header p {
+  font-size: 1.2rem;
+  color: white;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.custody-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Jail Info Section */
+.jail-info-section {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 40px;
+}
+
+.jail-main-image {
+  width: 100%;
+  height: 400px;
+  overflow: hidden;
+}
+
+.jail-main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.jail-details {
+  padding: 40px;
+}
+
+.jail-details h2 {
+  font-size: 2.2rem;
+  color: #354920;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+.jail-description {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: #555;
+  margin-bottom: 30px;
+  text-align: justify;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.info-box {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 6px;
+  border-left: 4px solid #354920;
+}
+
+.info-box h3 {
+  font-size: 1.2rem;
+  color: #354920;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.info-box p {
+  color: #666;
+  margin: 5px 0;
+  font-size: 1rem;
+}
+
+/* Programs Section */
+.programs-section {
+  background: white;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 40px;
+}
+
+.programs-section h2 {
+  font-size: 2rem;
+  color: #354920;
+  margin-bottom: 30px;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 3px solid #FFD700;
+  padding-bottom: 15px;
+}
+
+.programs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 25px;
+}
+
+.program-card {
+  background: #f8f9fa;
+  padding: 30px;
+  border-radius: 8px;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.program-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.program-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
+}
+
+.program-card h3 {
+  font-size: 1.3rem;
+  color: #354920;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.program-card p {
+  color: #666;
+  line-height: 1.6;
+  font-size: 1rem;
+}
+
+/* Routine Section */
+.routine-section {
+  background: white;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 40px;
+}
+
+.routine-section h2 {
+  font-size: 2rem;
+  color: #354920;
+  margin-bottom: 30px;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 3px solid #FFD700;
+  padding-bottom: 15px;
+}
+
+.routine-timeline {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.routine-item {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  margin-bottom: 10px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border-left: 4px solid #354920;
+}
+
+.routine-time {
+  font-weight: 700;
+  color: #354920;
+  font-size: 1.1rem;
+  min-width: 100px;
+}
+
+.routine-activity {
+  color: #555;
+  font-size: 1rem;
+  flex: 1;
+}
+
+/* Visiting Section */
+.visiting-section {
+  background: white;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 40px;
+}
+
+.visiting-section h2 {
+  font-size: 2rem;
+  color: #354920;
+  margin-bottom: 30px;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 3px solid #FFD700;
+  padding-bottom: 15px;
+}
+
+.visiting-content {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 40px;
+}
+
+.visiting-schedule h3 {
+  font-size: 1.4rem;
+  color: #354920;
+  margin-bottom: 15px;
+  margin-top: 20px;
+  font-weight: 600;
+}
+
+.visiting-schedule h3:first-child {
+  margin-top: 0;
+}
+
+.schedule-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 15px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.schedule-day {
+  font-weight: 600;
+  color: #354920;
+}
+
+.schedule-hours {
+  color: #666;
+}
+
+.visiting-rules h3 {
+  font-size: 1.4rem;
+  color: #354920;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+.visiting-rules ul {
+  list-style: none;
+  padding: 0;
+}
+
+.visiting-rules li {
+  padding: 10px 0 10px 30px;
+  position: relative;
+  color: #555;
+  line-height: 1.6;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.visiting-rules li:last-child {
+  border-bottom: none;
+}
+
+.visiting-rules li:before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #354920;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+/* Deposits Section */
+.deposits-section {
+  background: white;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.deposits-section h2 {
+  font-size: 2rem;
+  color: #354920;
+  margin-bottom: 20px;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 3px solid #FFD700;
+  padding-bottom: 15px;
+}
+
+.deposits-info > p {
+  text-align: center;
+  font-size: 1.1rem;
+  color: #555;
+  margin-bottom: 30px;
+  line-height: 1.7;
+}
+
+.deposit-methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+}
+
+.method-card {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  padding: 30px;
+  border-radius: 8px;
+  text-align: center;
+  border: 2px solid #e0e0e0;
+}
+
+.method-card h3 {
+  font-size: 1.5rem;
+  color: #354920;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.method-card p {
+  color: #666;
+  margin-bottom: 15px;
+  line-height: 1.6;
+}
+
+.deposit-btn {
+  padding: 12px 30px;
+  background: linear-gradient(135deg, #354920 0%, #4a6b2c 100%);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  margin-top: 10px;
+}
+
+.deposit-btn:hover {
+  background: linear-gradient(135deg, #4a6b2c 0%, #354920 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(53, 73, 32, 0.3);
+}
+
+/* Responsive Design */
+@media (max-width: 968px) {
+  .visiting-content {
+    grid-template-columns: 1fr;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .custody-header {
+    padding: 40px 20px;
+    margin-bottom: 40px;
+  }
+
+  .custody-header h1 {
+    font-size: 2rem;
+  }
+
+  .custody-header p {
+    font-size: 1rem;
+  }
+
+  .jail-main-image {
+    height: 250px;
+  }
+
+  .jail-details {
+    padding: 30px;
+  }
+
+  .jail-details h2 {
+    font-size: 1.8rem;
+  }
+
+  .programs-section,
+  .routine-section,
+  .visiting-section,
+  .deposits-section {
+    padding: 30px;
+  }
+
+  .programs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .deposit-methods {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .custody-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .jail-details,
+  .programs-section,
+  .routine-section,
+  .visiting-section,
+  .deposits-section {
+    padding: 20px;
+  }
+
+  .routine-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .routine-time {
+    min-width: auto;
+  }
+
+  .deposit-btn {
+    width: 100%;
+  }
+}

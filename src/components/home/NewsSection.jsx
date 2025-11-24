@@ -25,7 +25,7 @@ function NewsSection() {
   return (
     <section className="news-section" id="noticias">
       <div className="container">
-        <h2>ULTIMAS NOTICIAS</h2>
+        <h2>ÚLTIMAS NOTICIAS</h2>
         {loading ? (
           <div className="loading">Cargando noticias...</div>
         ) : (

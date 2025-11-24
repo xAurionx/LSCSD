@@ -12,6 +12,9 @@ import NewsSection from './components/home/NewsSection'
 import ServicesDetail from './components/pages/ServicesDetail'
 import StationsPage from './components/pages/StationsPage'
 import JoinPage from './components/pages/JoinPage'
+import NewsPage from './components/pages/NewsPage'
+import ContactPage from './components/pages/ContactPage'
+import CustodyPage from './components/pages/CustodyPage'
 import './styles/App.css'
 
 function HomePage() {
@@ -21,7 +24,6 @@ function HomePage() {
       <Hero />
       <SheriffSection />
       <ServicesSection />
-      <SocialMediaSection />
       <NewsSection />
       <SiteLinks />
     </>
@@ -48,6 +50,9 @@ function App() {
         <Route path="/services" element={<ServicesDetail />} />
         <Route path="/stations" element={<StationsPage />} />
         <Route path="/join" element={<JoinPage />} />
+        <Route path="/news" element={<NewsPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/custody" element={<CustodyPage />} />
       </Routes>
       <Footer />
     </div>
