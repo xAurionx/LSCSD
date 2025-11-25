@@ -1,0 +1,384 @@
+.firearms-section {
+  width: 100%;
+}
+
+/* Section Intro */
+.section-intro {
+  background: #242930;
+  border: 1px solid #2c3e50;
+  border-left: 4px solid #4a6b2c;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.section-intro p {
+  color: #a0a0a0;
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* License Types Container */
+.license-types-container {
+  width: 100%;
+}
+
+.license-types-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 25px;
+}
+
+.license-type-card {
+  background: #242930;
+  border: 1px solid #2c3e50;
+  border-radius: 12px;
+  padding: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.license-type-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: #4a6b2c;
+  transform: scaleY(0);
+  transition: transform 0.3s ease;
+}
+
+.license-type-card:hover::before {
+  transform: scaleY(1);
+}
+
+.license-type-card:hover {
+  background: #2a3139;
+  border-color: #4a6b2c;
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.license-type-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.license-type-header i {
+  font-size: 1.8rem;
+  color: #FFD700;
+}
+
+.license-type-name {
+  color: #FFD700;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.license-type-count {
+  color: #a0a0a0;
+  font-size: 0.95rem;
+  margin-bottom: 15px;
+}
+
+.license-type-arrow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.license-type-arrow i {
+  color: #a0a0a0;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.license-type-card:hover .license-type-arrow i {
+  color: #FFD700;
+  transform: translateX(5px);
+}
+
+/* Applications View */
+.applications-view {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.applications-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #2c3e50;
+}
+
+.applications-header h2 {
+  color: #FFD700;
+  font-size: 1.5rem;
+  flex: 1;
+  margin: 0;
+}
+
+.btn-back {
+  background: transparent;
+  border: 1px solid #4a6b2c;
+  color: #a0a0a0;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-back:hover {
+  background: #1a1d23;
+  color: #FFD700;
+  border-color: #FFD700;
+  transform: translateX(-3px);
+}
+
+/* Applications Stats */
+.applications-stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  background: #242930;
+  border: 1px solid #2c3e50;
+  border-radius: 10px;
+  padding: 15px 25px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.stat-item i {
+  font-size: 1.5rem;
+  color: #FFD700;
+}
+
+.stat-item span {
+  color: #a0a0a0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Applications List */
+.applications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.application-item {
+  background: #242930;
+  border: 1px solid #2c3e50;
+  border-left: 4px solid #4a6b2c;
+  border-radius: 10px;
+  padding: 25px;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  transition: all 0.3s ease;
+}
+
+.application-item:hover {
+  background: #2a3139;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  transform: translateX(5px);
+}
+
+.application-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.applicant-name {
+  color: #FFD700;
+  font-size: 1.1rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.applicant-name i {
+  font-size: 1rem;
+}
+
+.application-date {
+  color: #a0a0a0;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.application-date i {
+  font-size: 0.85rem;
+}
+
+.application-status {
+  display: flex;
+  align-items: center;
+}
+
+.status-badge {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-badge.new {
+  background: rgba(0, 168, 232, 0.2);
+  color: #00a8e8;
+  border: 1px solid #00a8e8;
+}
+
+.status-badge.pending {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+  border: 1px solid #ffc107;
+}
+
+.status-badge.approved {
+  background: rgba(40, 167, 69, 0.2);
+  color: #28a745;
+  border: 1px solid #28a745;
+}
+
+.status-badge.rejected {
+  background: rgba(220, 53, 69, 0.2);
+  color: #dc3545;
+  border: 1px solid #dc3545;
+}
+
+/* Application Actions */
+.application-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.application-actions button {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.btn-view {
+  background: #00a8e8;
+  color: white;
+}
+
+.btn-view:hover {
+  background: #0096d1;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 168, 232, 0.4);
+}
+
+.btn-approve {
+  background: #28a745;
+  color: white;
+}
+
+.btn-approve:hover {
+  background: #218838;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+}
+
+.btn-reject {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-reject:hover {
+  background: #c82333;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .license-types-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+
+  .applications-stats {
+    flex-direction: column;
+  }
+
+  .stat-item {
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .license-types-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .application-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .application-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .application-actions button {
+    flex: 1;
+    min-width: 100px;
+    justify-content: center;
+  }
+
+  .applications-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .applications-header h2 {
+    font-size: 1.2rem;
+  }
+
+  .btn-back {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .application-actions button {
+    width: 100%;
+    min-width: 100%;
+  }
+}

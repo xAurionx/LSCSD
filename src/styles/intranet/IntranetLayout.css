@@ -32,8 +32,10 @@
   color: #FFD700;
 }
 
-.sidebar-logo i {
-  font-size: 1.8rem;
+.sidebar-logo .logo-img {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
 }
 
 /* Sidebar Navigation */
@@ -104,6 +106,96 @@
   font-weight: 700;
   min-width: 20px;
   text-align: center;
+}
+
+/* Submenu */
+.nav-item-with-submenu {
+  position: relative;
+}
+
+.submenu-arrow {
+  margin-left: auto;
+  font-size: 0.8rem !important;
+  width: auto !important;
+  transition: transform 0.3s ease;
+}
+
+.submenu {
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.2);
+  border-left: 2px solid #4a6b2c;
+  margin: 5px 0 10px 15px;
+  padding: 5px 0;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 300px;
+  }
+}
+
+.submenu button {
+  padding: 10px 15px 10px 25px;
+  background: transparent;
+  border: none;
+  color: #a0a0a0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+  border-left: 3px solid transparent;
+}
+
+.submenu button:hover {
+  background: rgba(74, 107, 44, 0.1);
+  color: white;
+  border-left-color: #FFD700;
+}
+
+.submenu button.active {
+  background: rgba(74, 107, 44, 0.2);
+  color: #FFD700;
+  font-weight: 600;
+  border-left-color: #FFD700;
+}
+
+.submenu button i.fa-circle {
+  font-size: 0.4rem;
+  color: #4a6b2c;
+}
+
+.submenu button.active i.fa-circle {
+  color: #FFD700;
+}
+
+.submenu button span:not(.badge-small) {
+  flex: 1;
+  text-align: left;
+}
+
+.submenu button .badge-small {
+  background: #4a6b2c;
+  color: white;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 700;
+  min-width: 18px;
+  text-align: center;
+}
+
+.submenu button.active .badge-small {
+  background: #FFD700;
+  color: #1a1d23;
 }
 
 /* Sidebar Footer */

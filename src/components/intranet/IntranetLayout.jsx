@@ -1,16 +1,36 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import IntranetDashboard from './IntranetDashboard'
+import FirearmsSection from './FirearmsSection'
+import RanksSection from './RanksSection'
+import UsersSection from './UsersSection'
+import ContactSection from './ContactSection'
+import ReportsSection from './ReportsSection'
 import '../../styles/intranet/IntranetLayout.css'
 
 function IntranetLayout() {
   // Simulación de autenticación - más adelante conectar con sistema real
   const [isAuthenticated] = useState(true) // Cambiar a false para probar redirect
   const [activeSection, setActiveSection] = useState('dashboard')
+  const [showFirearmsSubmenu, setShowFirearmsSubmenu] = useState(false)
+  const [selectedLicenseType, setSelectedLicenseType] = useState(null)
 
   // Si no está autenticado, redirigir a inicio
   if (!isAuthenticated) {
     return <Navigate to="/" replace />
+  }
+
+  const handleFirearmsClick = () => {
+    setShowFirearmsSubmenu(!showFirearmsSubmenu)
+    if (!showFirearmsSubmenu) {
+      setActiveSection('firearms')
+      setSelectedLicenseType(null)
+    }
+  }
+
+  const handleLicenseTypeClick = (licenseType) => {
+    setActiveSection('firearms')
+    setSelectedLicenseType(licenseType)
   }
 
   const renderSection = () => {
@@ -18,17 +38,17 @@ function IntranetLayout() {
       case 'dashboard':
         return <IntranetDashboard />
       case 'firearms':
-        return <div className="section-placeholder">Solicitudes de Licencias de Armas</div>
+        return <FirearmsSection selectedLicenseType={selectedLicenseType} />
       case 'lost-weapons':
         return <div className="section-placeholder">Reportes de Armas Perdidas/Robadas</div>
       case 'reports':
-        return <div className="section-placeholder">Denuncias Recibidas</div>
+        return <ReportsSection />
       case 'contact':
-        return <div className="section-placeholder">Mensajes de Contacto</div>
+        return <ContactSection />
       case 'users':
-        return <div className="section-placeholder">Usuarios Registrados</div>
+        return <UsersSection />
       case 'ranks':
-        return <div className="section-placeholder">Asignación de Rangos</div>
+        return <RanksSection />
       default:
         return <IntranetDashboard />
     }
@@ -40,7 +60,7 @@ function IntranetLayout() {
       <aside className="intranet-sidebar">
         <div className="sidebar-header">
           <div className="sidebar-logo">
-            <i className="fas fa-shield-alt"></i>
+            <img src="/assets/logo-sheriff.png" alt="LSCSD Logo" className="logo-img" />
             <span>LSCSD Intranet</span>
           </div>
         </div>
@@ -60,13 +80,60 @@ function IntranetLayout() {
           <div className="nav-section">
             <h3>Formularios Recibidos</h3>
             <button 
-              className={activeSection === 'firearms' ? 'active' : ''}
-              onClick={() => setActiveSection('firearms')}
+              className={`nav-item-with-submenu ${activeSection === 'firearms' ? 'active' : ''}`}
+              onClick={handleFirearmsClick}
             >
               <i className="fas fa-gun"></i>
               <span>Licencias de Armas</span>
               <span className="badge">12</span>
+              <i className={`fas fa-chevron-${showFirearmsSubmenu ? 'down' : 'right'} submenu-arrow`}></i>
             </button>
+            
+            {showFirearmsSubmenu && (
+              <div className="submenu">
+                <button 
+                  className={selectedLicenseType === 'pf' ? 'active' : ''}
+                  onClick={() => handleLicenseTypeClick('pf')}
+                >
+                  <i className="fas fa-circle"></i>
+                  <span>Licencia PF</span>
+                  <span className="badge-small">3</span>
+                </button>
+                <button 
+                  className={selectedLicenseType === 'ccw' ? 'active' : ''}
+                  onClick={() => handleLicenseTypeClick('ccw')}
+                >
+                  <i className="fas fa-circle"></i>
+                  <span>Licencia CCW</span>
+                  <span className="badge-small">5</span>
+                </button>
+                <button 
+                  className={selectedLicenseType === 'gc' ? 'active' : ''}
+                  onClick={() => handleLicenseTypeClick('gc')}
+                >
+                  <i className="fas fa-circle"></i>
+                  <span>Licencia GC</span>
+                  <span className="badge-small">2</span>
+                </button>
+                <button 
+                  className={selectedLicenseType === 'leo-ccw' ? 'active' : ''}
+                  onClick={() => handleLicenseTypeClick('leo-ccw')}
+                >
+                  <i className="fas fa-circle"></i>
+                  <span>Licencia LEO CCW</span>
+                  <span className="badge-small">1</span>
+                </button>
+                <button 
+                  className={selectedLicenseType === 'hl' ? 'active' : ''}
+                  onClick={() => handleLicenseTypeClick('hl')}
+                >
+                  <i className="fas fa-circle"></i>
+                  <span>Licencia HL</span>
+                  <span className="badge-small">1</span>
+                </button>
+              </div>
+            )}
+
             <button 
               className={activeSection === 'lost-weapons' ? 'active' : ''}
               onClick={() => setActiveSection('lost-weapons')}
