@@ -14,8 +14,12 @@ import StationsPage from './components/pages/StationsPage'
 import JoinPage from './components/pages/JoinPage'
 import NewsPage from './components/pages/NewsPage'
 import ContactPage from './components/pages/ContactPage'
-import CustodyPage from './components/pages/CustodyPage'
-import FirearmsPage from './components/pages/FirearmsPage'
+import CustodyPage from './components/pages/servicesPages/CustodyPage'
+import FirearmsPage from './components/pages/servicesPages/FirearmsPage'
+import LostWeaponsPage from './components/pages/servicesPages/LostWeaponsPage'
+import ReportsPage from './components/pages/servicesPages/ReportsPage'
+import FAQPage from './components/pages/servicesPages/FAQPage'
+import CommunityPage from './components/pages/servicesPages/CommunityPage'
 import CreateCharacterPage from './components/pages/CreateCharacterPage'
 import IntranetLayout from './components/intranet/IntranetLayout'
 import './styles/App.css'
@@ -59,6 +63,11 @@ function App() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/custody" element={<CustodyPage />} />
         <Route path="/firearms" element={<FirearmsPage />} />
+        <Route path="/firearms/:licenseId" element={<FirearmsPage />} />
+        <Route path="/lost-weapons" element={<LostWeaponsPage />} />
+        <Route path="/reports" element={<ReportsPage />} />
+        <Route path="/faq" element={<FAQPage />} />
+        <Route path="/community" element={<CommunityPage />} />
         <Route path="/create-character" element={<CreateCharacterPage />} />
         <Route path="/intranet" element={<IntranetLayout />} />
       </Routes>

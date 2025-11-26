@@ -1,0 +1,288 @@
+/* Página de Reporte de Armas Perdidas o Robadas */
+.lost-weapons-page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding-top: 100px;
+  padding-bottom: 60px;
+}
+
+.lost-weapons-header {
+  text-align: center;
+  padding: 60px 20px;
+  background: linear-gradient(135deg, #354920 0%, #4a6b2c 100%);
+  color: white;
+  margin-bottom: 60px;
+}
+
+.lost-weapons-header h1 {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: #FFD700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.lost-weapons-header p {
+  font-size: 1.2rem;
+  color: white;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.lost-weapons-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.weapon-alert-info {
+  background: linear-gradient(135deg, #17a2b8, #138496);
+  color: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 40px;
+  display: flex;
+  gap: 20px;
+  box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+}
+
+.weapon-alert-info i {
+  font-size: 2.5rem;
+  flex-shrink: 0;
+}
+
+.weapon-alert-info h3 {
+  margin: 0 0 15px 0;
+  font-size: 1.3rem;
+}
+
+.weapon-alert-info ul {
+  margin: 0;
+  padding-left: 20px;
+  list-style-type: disc;
+}
+
+.weapon-alert-info li {
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.weapon-form {
+  background: white;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.weapon-form-section {
+  margin-bottom: 40px;
+  padding-bottom: 30px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.weapon-form-section:last-of-type {
+  border-bottom: none;
+}
+
+.weapon-form-section h2 {
+  color: #354920;
+  font-size: 1.5rem;
+  margin-bottom: 25px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.weapon-radio-group {
+  display: flex;
+  gap: 30px;
+}
+
+.weapon-radio-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #0a0a0a;
+}
+
+.weapon-radio-label input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.weapon-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-bottom: 25px;
+}
+
+.weapon-form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.weapon-form-group label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0d1508;
+  margin-bottom: 8px;
+}
+
+.weapon-form-group input,
+.weapon-form-group textarea,
+.weapon-form-group select {
+  padding: 12px 16px;
+  background: white;
+  border: 2px solid #e0e0e0;
+  color: #1a1a1a;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+}
+
+.weapon-form-group input:focus,
+.weapon-form-group textarea:focus,
+.weapon-form-group select:focus {
+  outline: none;
+  border-color: #354920;
+  background: #fafafa;
+  box-shadow: 0 0 0 3px rgba(53, 73, 32, 0.1);
+}
+
+.weapon-form-group textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.weapon-form-group small {
+  color: #2a2a2a;
+  font-size: 0.85rem;
+  margin-top: 5px;
+}
+
+.weapon-checkbox-group {
+  margin: 20px 0;
+}
+
+.weapon-checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  color: #0a0a0a;
+}
+
+.weapon-checkbox-group input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.weapon-form-disclaimer {
+  background: linear-gradient(135deg, #ffc107, #ff9800);
+  color: #333;
+  padding: 20px;
+  border-radius: 8px;
+  margin: 30px 0;
+}
+
+.weapon-form-disclaimer p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.weapon-form-actions {
+  display: flex;
+  gap: 20px;
+  justify-content: flex-end;
+  margin-top: 30px;
+}
+
+.weapon-btn-cancel,
+.weapon-btn-submit {
+  padding: 15px 40px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.weapon-btn-cancel {
+  background: #6c757d;
+  color: white;
+}
+
+.weapon-btn-cancel:hover {
+  background: #5a6268;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(108, 117, 125, 0.3);
+}
+
+.weapon-btn-submit {
+  background: linear-gradient(135deg, #354920 0%, #4a6b2c 100%);
+  color: white;
+}
+
+.weapon-btn-submit:hover {
+  background: linear-gradient(135deg, #4a6b2c 0%, #354920 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(53, 73, 32, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .lost-weapons-header {
+    padding: 40px 20px;
+    margin-bottom: 40px;
+  }
+
+  .lost-weapons-header h1 {
+    font-size: 2rem;
+  }
+
+  .lost-weapons-header p {
+    font-size: 1rem;
+  }
+
+  .weapon-form {
+    padding: 30px 20px;
+  }
+
+  .weapon-form-row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .weapon-radio-group {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .weapon-alert-info {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .weapon-form-actions {
+    flex-direction: column;
+  }
+
+  .weapon-btn-cancel,
+  .weapon-btn-submit {
+    width: 100%;
+  }
+}

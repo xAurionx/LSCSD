@@ -1,13 +1,52 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import '../../styles/intranet/FirearmsSection.css'
 
 function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
   const [selectedLicenseType, setSelectedLicenseType] = useState(externalSelectedType)
   const [selectedApplication, setSelectedApplication] = useState(null)
+  const [chatMessage, setChatMessage] = useState('')
+  const [chatHistory, setChatHistory] = useState([])
+  const [searchParams, setSearchParams] = useSearchParams()
 
   useEffect(() => {
     setSelectedLicenseType(externalSelectedType)
+    // Cuando cambia el tipo de licencia desde afuera, cerrar cualquier detalle abierto
+    setSelectedApplication(null)
+    setChatHistory([])
+    setChatMessage('')
+    setSearchParams({})
   }, [externalSelectedType])
+
+  // Detectar cambios en la URL para sincronizar el estado
+  useEffect(() => {
+    const applicationId = searchParams.get('applicationId')
+    
+    // Si hay un applicationId en la URL pero no hay aplicación seleccionada, cargar la aplicación
+    if (applicationId && !selectedApplication) {
+      // Buscar la aplicación en todas las categorías
+      let foundApp = null
+      for (const category in firearmsApplications) {
+        const app = firearmsApplications[category].find(a => a.id === parseInt(applicationId))
+        if (app) {
+          foundApp = app
+          break
+        }
+      }
+      
+      // Si encontramos la aplicación, cargarla
+      if (foundApp) {
+        handleViewApplication(foundApp)
+      }
+    }
+    
+    // Si NO hay applicationId en la URL pero SÍ hay una aplicación seleccionada, cerrarla
+    if (!applicationId && selectedApplication) {
+      setSelectedApplication(null)
+      setChatHistory([])
+      setChatMessage('')
+    }
+  }, [searchParams]) // Ejecutar cuando cambien los parámetros de URL
 
   const handleLicenseTypeClick = (licenseId) => {
     setSelectedLicenseType(licenseId)
@@ -19,10 +58,208 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
 
   const handleViewApplication = (application) => {
     setSelectedApplication(application)
+    
+    // Actualizar URL con el ID de la solicitud
+    setSearchParams({ applicationId: application.id })
+    
+    // Cargar historial de chat de ejemplo para cada solicitud
+    const exampleChats = {
+      1: [ // John Smith - PF
+        {
+          id: 1,
+          text: '📧 Pendiente de su respuesta: Hemos recibido su solicitud. Por favor confirme que los datos proporcionados son correctos.',
+          timestamp: '2025-11-20 17:00',
+          type: 'pending-user',
+          sender: 'admin',
+          sentViaDiscord: true
+        },
+        {
+          id: 2,
+          text: 'Datos confirmados. Procedo con la revisión.',
+          timestamp: '2025-11-21 09:30',
+          type: 'custom',
+          sender: 'admin',
+          sentViaDiscord: true
+        }
+      ],
+      2: [ // Maria Garcia - PF
+        {
+          id: 1,
+          text: '⚠️ Se requieren correcciones en su solicitud: Necesitamos que actualice su comprobante de domicilio. El documento proporcionado tiene más de 3 meses.',
+          timestamp: '2025-11-21 14:20',
+          type: 'corrections',
+          sender: 'admin',
+          sentViaDiscord: true
+        },
+        {
+          id: 2,
+          text: '📧 Pendiente de su respuesta: Esperando documentación actualizada.',
+          timestamp: '2025-11-22 10:00',
+          type: 'pending-user',
+          sender: 'admin',
+          sentViaDiscord: true
+        }
+      ],
+      3: [ // Robert Brown - PF
+        {
+          id: 1,
+          text: 'Su solicitud está siendo revisada por el departamento de antecedentes.',
+          timestamp: '2025-11-23 11:00',
+          type: 'custom',
+          sender: 'admin',
+          sentViaDiscord: true
+        },
+        {
+          id: 2,
+          text: 'Verificación de antecedentes completada exitosamente.',
+          timestamp: '2025-11-24 15:30',
+          type: 'custom',
+          sender: 'admin',
+          sentViaDiscord: true
+        },
+        {
+          id: 3,
+          text: '✅ Su solicitud de PF (Pistola de Fuego) ha sido APROBADA. Puede proceder a recoger su licencia en nuestras oficinas.',
+          timestamp: '2025-11-25 09:00',
+          type: 'approved',
+          sender: 'admin',
+          sentViaDiscord: true
+        }
+      ],
+      4: [ // Michael Torres - CCW
+        {
+          id: 1,
+          text: 'Solicitud recibida. Procesando verificación de entrenamiento CCW.',
+          timestamp: '2025-11-23 16:00',
+          type: 'custom',
+          sender: 'admin',
+          sentViaDiscord: true
+        }
+      ],
+      5: [ // Jennifer Lee - CCW
+        {
+          id: 1,
+          text: '⚠️ Se requieren correcciones en su solicitud: Su certificado de entrenamiento CCW ha expirado. Necesitamos uno actualizado.',
+          timestamp: '2025-11-22 12:00',
+          type: 'corrections',
+          sender: 'admin',
+          sentViaDiscord: true
+        },
+        {
+          id: 2,
+          text: '📧 Pendiente de su respuesta: Esperando certificado actualizado de entrenamiento.',
+          timestamp: '2025-11-23 10:00',
+          type: 'pending-user',
+          sender: 'admin',
+          sentViaDiscord: true
+        },
+        {
+          id: 3,
+          text: '❌ Su solicitud de CCW (Porte Oculto) ha sido RECHAZADA. No se recibió la documentación solicitada en el plazo establecido.',
+          timestamp: '2025-11-24 14:00',
+          type: 'rejected',
+          sender: 'admin',
+          sentViaDiscord: true
+        }
+      ],
+      9: [ // Sarah Johnson - GC
+        {
+          id: 1,
+          text: 'Solicitud de coleccionista recibida. Verificando autenticidad de las armas históricas.',
+          timestamp: '2025-11-22 13:00',
+          type: 'custom',
+          sender: 'admin',
+          sentViaDiscord: true
+        },
+        {
+          id: 2,
+          text: 'Verificación con Historical Arms Museum completada.',
+          timestamp: '2025-11-23 11:00',
+          type: 'custom',
+          sender: 'admin',
+          sentViaDiscord: true
+        },
+        {
+          id: 3,
+          text: '✅ Su solicitud de GC (Gun Collector) ha sido APROBADA. Puede proceder a recoger su licencia en nuestras oficinas.',
+          timestamp: '2025-11-24 10:00',
+          type: 'approved',
+          sender: 'admin',
+          sentViaDiscord: true
+        }
+      ],
+      11: [ // Officer Martinez - LEO CCW
+        {
+          id: 1,
+          text: 'Verificando credenciales LEO con LSCSD.',
+          timestamp: '2025-11-23 18:00',
+          type: 'custom',
+          sender: 'admin',
+          sentViaDiscord: true
+        },
+        {
+          id: 2,
+          text: '📧 Pendiente de su respuesta: Necesitamos confirmación de su supervisor, Sgt. Thompson.',
+          timestamp: '2025-11-24 09:00',
+          type: 'pending-user',
+          sender: 'admin',
+          sentViaDiscord: true
+        }
+      ]
+    }
+    
+    // Cargar el historial si existe para esta solicitud
+    if (exampleChats[application.id]) {
+      setChatHistory(exampleChats[application.id])
+    } else {
+      setChatHistory([])
+    }
   }
 
   const handleCloseApplication = () => {
     setSelectedApplication(null)
+    setChatHistory([])
+    setChatMessage('')
+    
+    // Limpiar el parámetro de la URL
+    setSearchParams({})
+  }
+
+  const handleSendMessage = (messageType = 'custom') => {
+    if (!chatMessage.trim() && messageType === 'custom') return
+
+    let message = chatMessage
+    let messageClass = 'custom'
+
+    // Mensajes predefinidos según el tipo
+    if (messageType === 'approved') {
+      message = `✅ Su solicitud de ${selectedApplication.licenseType} ha sido APROBADA. Puede proceder a recoger su licencia en nuestras oficinas.`
+      messageClass = 'approved'
+    } else if (messageType === 'rejected') {
+      message = `❌ Su solicitud de ${selectedApplication.licenseType} ha sido RECHAZADA. ${chatMessage || 'Por favor contacte con nosotros para más información.'}`
+      messageClass = 'rejected'
+    } else if (messageType === 'corrections') {
+      message = `⚠️ Se requieren correcciones en su solicitud: ${chatMessage}`
+      messageClass = 'corrections'
+    } else if (messageType === 'pending-user') {
+      message = `📧 Pendiente de su respuesta: ${chatMessage}`
+      messageClass = 'pending-user'
+    }
+
+    const newMessage = {
+      id: Date.now(),
+      text: message,
+      timestamp: new Date().toLocaleString('es-ES'),
+      type: messageClass,
+      sender: 'admin',
+      sentViaDiscord: true
+    }
+
+    setChatHistory([...chatHistory, newMessage])
+    setChatMessage('')
+    
+    // Aquí iría la lógica para enviar el mensaje al bot de Discord
+    console.log('Enviando mensaje vía Discord Bot:', newMessage)
   }
 
   const handleApprove = (appId) => {
@@ -37,10 +274,12 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
 
   const getStatusText = (status) => {
     switch(status) {
-      case 'new': return 'Nuevo'
       case 'pending': return 'Pendiente'
-      case 'approved': return 'Aprobado'
-      case 'rejected': return 'Rechazado'
+      case 'pending-user': return 'Pendiente respuesta usuario'
+      case 'rejected': return 'Rechazada'
+      case 'banned': return 'Prohibida'
+      case 'approved': return 'Aceptada'
+      case 'processed': return 'Gestionada'
       default: return status
     }
   }
@@ -96,7 +335,7 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
         id: 2, 
         applicant: 'Maria Garcia', 
         dateSubmitted: '2025-11-21', 
-        status: 'pending',
+        status: 'pending-user',
         licenseType: 'PF (Pistola de Fuego)',
         formData: {
           personalInfo: {
@@ -133,7 +372,7 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
         id: 3, 
         applicant: 'Robert Brown', 
         dateSubmitted: '2025-11-23', 
-        status: 'new',
+        status: 'approved',
         licenseType: 'PF (Pistola de Fuego)',
         formData: {
           personalInfo: {
@@ -172,7 +411,7 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
         id: 4, 
         applicant: 'Michael Torres', 
         dateSubmitted: '2025-11-23', 
-        status: 'new',
+        status: 'pending',
         licenseType: 'CCW (Porte Oculto)',
         formData: {
           personalInfo: {
@@ -209,7 +448,7 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
         id: 5, 
         applicant: 'Jennifer Lee', 
         dateSubmitted: '2025-11-22', 
-        status: 'pending',
+        status: 'rejected',
         licenseType: 'CCW (Porte Oculto)',
         formData: {
           personalInfo: {
@@ -242,16 +481,16 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
           ]
         }
       },
-      { id: 6, applicant: 'David Miller', dateSubmitted: '2025-11-21', status: 'pending', licenseType: 'CCW (Porte Oculto)' },
-      { id: 7, applicant: 'Lisa Anderson', dateSubmitted: '2025-11-20', status: 'approved', licenseType: 'CCW (Porte Oculto)' },
-      { id: 8, applicant: 'James Wilson', dateSubmitted: '2025-11-19', status: 'pending', licenseType: 'CCW (Porte Oculto)' }
+      { id: 6, applicant: 'David Miller', dateSubmitted: '2025-11-21', status: 'banned', licenseType: 'CCW (Porte Oculto)' },
+      { id: 7, applicant: 'Lisa Anderson', dateSubmitted: '2025-11-20', status: 'processed', licenseType: 'CCW (Porte Oculto)' },
+      { id: 8, applicant: 'James Wilson', dateSubmitted: '2025-11-19', status: 'pending-user', licenseType: 'CCW (Porte Oculto)' }
     ],
     gc: [
       { 
         id: 9, 
         applicant: 'Sarah Johnson', 
         dateSubmitted: '2025-11-22', 
-        status: 'pending',
+        status: 'approved',
         licenseType: 'GC (Gun Collector)',
         formData: {
           personalInfo: {
@@ -286,14 +525,14 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
           ]
         }
       },
-      { id: 10, applicant: 'Thomas Davis', dateSubmitted: '2025-11-21', status: 'pending', licenseType: 'GC (Gun Collector)' }
+      { id: 10, applicant: 'Thomas Davis', dateSubmitted: '2025-11-21', status: 'rejected', licenseType: 'GC (Gun Collector)' }
     ],
     'leo-ccw': [
       { 
         id: 11, 
         applicant: 'Officer Martinez', 
         dateSubmitted: '2025-11-23', 
-        status: 'new',
+        status: 'pending',
         licenseType: 'LEO CCW (Law Enforcement Officer)',
         formData: {
           personalInfo: {
@@ -349,9 +588,26 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
             <h2>Solicitud de {selectedApplication.licenseType}</h2>
           </div>
 
-          <div className="detail-content">
-            <div className="detail-section">
-              <h3><i className="fas fa-user"></i> Información Personal</h3>
+          <div className="detail-content-wrapper">
+            <div className="detail-content-left">
+              <div className="detail-section">
+                <h3><i className="fas fa-info-circle"></i> Información de Solicitud</h3>
+                <div className="detail-grid">
+                  <div className="detail-item">
+                    <span className="label">Fecha de Envío:</span>
+                    <span className="value">{selectedApplication.dateSubmitted}</span>
+                  </div>
+                  <div className="detail-item">
+                    <span className="label">Estado:</span>
+                    <span className={`value status-badge ${selectedApplication.status}`}>
+                      {getStatusText(selectedApplication.status)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="detail-section">
+                <h3><i className="fas fa-user"></i> Información Personal</h3>
               <div className="detail-grid">
                 <div className="detail-item">
                   <span className="label">Nombre Completo:</span>
@@ -505,19 +761,97 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
                 ))}
               </div>
             </div>
+          </div>
 
-            <div className="detail-section">
-              <h3><i className="fas fa-info-circle"></i> Información de Solicitud</h3>
-              <div className="detail-grid">
-                <div className="detail-item">
-                  <span className="label">Fecha de Envío:</span>
-                  <span className="value">{selectedApplication.dateSubmitted}</span>
+          <div className="detail-content-right">
+            {/* Chat Section */}
+            <div className="detail-section chat-section">
+              <h3><i className="fab fa-discord"></i> Comunicación con Solicitante</h3>
+              
+              <div className="chat-container">
+                <div className="chat-messages">
+                  {chatHistory.length === 0 ? (
+                    <div className="no-messages">
+                      <i className="fab fa-discord"></i>
+                      <p>No hay mensajes enviados al solicitante</p>
+                      <span>Los mensajes se enviarán automáticamente vía Discord</span>
+                    </div>
+                  ) : (
+                    chatHistory.map((msg) => (
+                      <div key={msg.id} className={`chat-message ${msg.type}`}>
+                        <div className="message-header">
+                          <span className="message-sender">
+                            <i className="fas fa-user-shield"></i> Administrador
+                          </span>
+                          <span className="message-time">
+                            <i className="fas fa-clock"></i> {msg.timestamp}
+                          </span>
+                        </div>
+                        <div className="message-content">{msg.text}</div>
+                        {msg.sentViaDiscord && (
+                          <div className="message-footer">
+                            <i className="fab fa-discord"></i> Enviado vía Discord Bot
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
                 </div>
-                <div className="detail-item">
-                  <span className="label">Estado:</span>
-                  <span className={`value status-badge ${selectedApplication.status}`}>
-                    {getStatusText(selectedApplication.status)}
-                  </span>
+
+                <div className="chat-input-section">
+                  <div className="quick-actions">
+                    <button 
+                      className="quick-action approved"
+                      onClick={() => handleSendMessage('approved')}
+                      title="Notificar aprobación"
+                    >
+                      <i className="fas fa-check-circle"></i> Aprobada
+                    </button>
+                    <button 
+                      className="quick-action rejected"
+                      onClick={() => handleSendMessage('rejected')}
+                      title="Notificar rechazo"
+                    >
+                      <i className="fas fa-times-circle"></i> Rechazada
+                    </button>
+                    <button 
+                      className="quick-action corrections"
+                      onClick={() => handleSendMessage('corrections')}
+                      title="Solicitar correcciones"
+                    >
+                      <i className="fas fa-edit"></i> Correcciones
+                    </button>
+                    <button 
+                      className="quick-action pending-user"
+                      onClick={() => handleSendMessage('pending-user')}
+                      title="Pendiente de usuario"
+                    >
+                      <i className="fas fa-hourglass-half"></i> Pendiente Usuario
+                    </button>
+                  </div>
+
+                  <div className="chat-input-wrapper">
+                    <textarea
+                      className="chat-input"
+                      placeholder="Escribe un mensaje personalizado para el solicitante..."
+                      value={chatMessage}
+                      onChange={(e) => setChatMessage(e.target.value)}
+                      rows="3"
+                      onKeyPress={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault()
+                          handleSendMessage('custom')
+                        }
+                      }}
+                    />
+                    <button 
+                      className="btn-send-message"
+                      onClick={() => handleSendMessage('custom')}
+                      disabled={!chatMessage.trim()}
+                    >
+                      <i className="fab fa-discord"></i> Enviar a Discord
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -533,6 +867,7 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
                 <i className="fas fa-print"></i> Imprimir
               </button>
             </div>
+          </div>
           </div>
         </div>
       ) : !selectedLicenseType ? (
@@ -582,8 +917,8 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
               <span>Pendientes: {firearmsApplications[selectedLicenseType]?.filter(a => a.status === 'pending').length}</span>
             </div>
             <div className="stat-item">
-              <i className="fas fa-star"></i>
-              <span>Nuevas: {firearmsApplications[selectedLicenseType]?.filter(a => a.status === 'new').length}</span>
+              <i className="fas fa-check-circle"></i>
+              <span>Aprobadas: {firearmsApplications[selectedLicenseType]?.filter(a => a.status === 'approved').length}</span>
             </div>
           </div>
 
@@ -608,23 +943,8 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
                     className="btn-view" 
                     title="Ver detalles"
                     onClick={() => handleViewApplication(app)}
-                    disabled={!app.formData}
                   >
-                    <i className="fas fa-eye"></i> Ver
-                  </button>
-                  <button 
-                    className="btn-approve" 
-                    title="Aprobar solicitud"
-                    onClick={() => handleApprove(app.id)}
-                  >
-                    <i className="fas fa-check"></i> Aprobar
-                  </button>
-                  <button 
-                    className="btn-reject" 
-                    title="Rechazar solicitud"
-                    onClick={() => handleReject(app.id)}
-                  >
-                    <i className="fas fa-times"></i> Rechazar
+                    <i className="fas fa-eye"></i> Ver Detalles
                   </button>
                 </div>
               </div>

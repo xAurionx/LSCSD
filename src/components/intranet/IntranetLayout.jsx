@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import IntranetDashboard from './IntranetDashboard'
 import FirearmsSection from './FirearmsSection'
 import RanksSection from './RanksSection'
 import UsersSection from './UsersSection'
 import ContactSection from './ContactSection'
 import ReportsSection from './ReportsSection'
+import FormBuilderSection from './FormBuilderSection'
+import FormSubmissionsSection from './FormSubmissionsSection'
 import '../../styles/intranet/IntranetLayout.css'
 
 function IntranetLayout() {
@@ -14,10 +16,17 @@ function IntranetLayout() {
   const [activeSection, setActiveSection] = useState('dashboard')
   const [showFirearmsSubmenu, setShowFirearmsSubmenu] = useState(false)
   const [selectedLicenseType, setSelectedLicenseType] = useState(null)
+  const navigate = useNavigate()
 
   // Si no está autenticado, redirigir a inicio
   if (!isAuthenticated) {
     return <Navigate to="/" replace />
+  }
+
+  const handleLogout = () => {
+    // Aquí se implementará la lógica de cierre de sesión
+    // Por ahora redirige al inicio
+    navigate('/')
   }
 
   const handleFirearmsClick = () => {
@@ -33,6 +42,14 @@ function IntranetLayout() {
     setSelectedLicenseType(licenseType)
   }
 
+  const handleSectionClick = (section) => {
+    setActiveSection(section)
+    if (section !== 'firearms') {
+      setShowFirearmsSubmenu(false)
+      setSelectedLicenseType(null)
+    }
+  }
+
   const renderSection = () => {
     switch (activeSection) {
       case 'dashboard':
@@ -45,6 +62,10 @@ function IntranetLayout() {
         return <ReportsSection />
       case 'contact':
         return <ContactSection />
+      case 'form-builder':
+        return <FormBuilderSection />
+      case 'form-submissions':
+        return <FormSubmissionsSection />
       case 'users':
         return <UsersSection />
       case 'ranks':
@@ -70,7 +91,7 @@ function IntranetLayout() {
             <h3>General</h3>
             <button 
               className={activeSection === 'dashboard' ? 'active' : ''}
-              onClick={() => setActiveSection('dashboard')}
+              onClick={() => handleSectionClick('dashboard')}
             >
               <i className="fas fa-home"></i>
               <span>Dashboard</span>
@@ -135,8 +156,16 @@ function IntranetLayout() {
             )}
 
             <button 
+              className={activeSection === 'form-submissions' ? 'active' : ''}
+              onClick={() => handleSectionClick('form-submissions')}
+            >
+              <i className="fas fa-inbox"></i>
+              <span>Respuestas de Formularios</span>
+              <span className="badge">24</span>
+            </button>
+            <button 
               className={activeSection === 'lost-weapons' ? 'active' : ''}
-              onClick={() => setActiveSection('lost-weapons')}
+              onClick={() => handleSectionClick('lost-weapons')}
             >
               <i className="fas fa-exclamation-triangle"></i>
               <span>Armas Perdidas/Robadas</span>
@@ -144,7 +173,7 @@ function IntranetLayout() {
             </button>
             <button 
               className={activeSection === 'reports' ? 'active' : ''}
-              onClick={() => setActiveSection('reports')}
+              onClick={() => handleSectionClick('reports')}
             >
               <i className="fas fa-file-alt"></i>
               <span>Denuncias</span>
@@ -152,7 +181,7 @@ function IntranetLayout() {
             </button>
             <button 
               className={activeSection === 'contact' ? 'active' : ''}
-              onClick={() => setActiveSection('contact')}
+              onClick={() => handleSectionClick('contact')}
             >
               <i className="fas fa-envelope"></i>
               <span>Mensajes de Contacto</span>
@@ -163,15 +192,22 @@ function IntranetLayout() {
           <div className="nav-section">
             <h3>Administración</h3>
             <button 
+              className={activeSection === 'form-builder' ? 'active' : ''}
+              onClick={() => handleSectionClick('form-builder')}
+            >
+              <i className="fas fa-edit"></i>
+              <span>Creador de Formularios</span>
+            </button>
+            <button 
               className={activeSection === 'users' ? 'active' : ''}
-              onClick={() => setActiveSection('users')}
+              onClick={() => handleSectionClick('users')}
             >
               <i className="fas fa-users"></i>
               <span>Usuarios Registrados</span>
             </button>
             <button 
               className={activeSection === 'ranks' ? 'active' : ''}
-              onClick={() => setActiveSection('ranks')}
+              onClick={() => handleSectionClick('ranks')}
             >
               <i className="fas fa-star"></i>
               <span>Asignación de Rangos</span>
@@ -180,7 +216,7 @@ function IntranetLayout() {
         </nav>
 
         <div className="sidebar-footer">
-          <button className="btn-logout">
+          <button className="btn-logout" onClick={handleLogout}>
             <i className="fas fa-sign-out-alt"></i>
             <span>Cerrar Sesión</span>
           </button>
@@ -219,6 +255,8 @@ function getSectionTitle(section) {
     'lost-weapons': 'Reportes de Armas Perdidas/Robadas',
     reports: 'Denuncias Recibidas',
     contact: 'Mensajes de Contacto',
+    'form-builder': 'Creador de Formularios Dinámicos',
+    'form-submissions': 'Respuestas de Formularios',
     users: 'Usuarios Registrados',
     ranks: 'Asignación de Rangos'
   }

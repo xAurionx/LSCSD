@@ -1,0 +1,262 @@
+/* Página Pública de Denuncias */
+.public-reports-page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding-top: 100px;
+  padding-bottom: 60px;
+}
+
+.public-reports-header {
+  text-align: center;
+  padding: 60px 20px;
+  background: linear-gradient(135deg, #354920 0%, #4a6b2c 100%);
+  color: white;
+  margin-bottom: 60px;
+}
+
+.public-reports-header h1 {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: #FFD700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.public-reports-header p {
+  font-size: 1.2rem;
+  color: white;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.public-reports-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.public-alert-wrapper {
+  max-width: 900px;
+  margin: 0 auto 40px auto;
+  padding: 0 20px;
+}
+
+.public-alert-emergency {
+  background: linear-gradient(135deg, #dc3545, #c82333);
+  color: white;
+  padding: 25px;
+  border-radius: 12px;
+  display: flex;
+  gap: 20px;
+  box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+}
+
+.public-alert-emergency i {
+  font-size: 2.5rem;
+  flex-shrink: 0;
+}
+
+.public-alert-emergency h3 {
+  margin: 0 0 10px 0;
+  font-size: 1.3rem;
+}
+
+.public-alert-emergency p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.public-reports-form {
+  background: white;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  width: 100%;
+}
+
+.public-form-section {
+  margin-bottom: 40px;
+  padding-bottom: 30px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.public-form-section:last-of-type {
+  border-bottom: none;
+}
+
+.public-form-section h2 {
+  color: #354920;
+  font-size: 1.5rem;
+  margin-bottom: 25px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.public-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-bottom: 25px;
+}
+
+.public-form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.public-form-group label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a2410;
+  margin-bottom: 8px;
+}
+
+.public-form-group input,
+.public-form-group textarea,
+.public-form-group select {
+  padding: 12px 16px;
+  background: white;
+  border: 2px solid #e0e0e0;
+  color: #1a1a1a;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+}
+
+.public-form-group input:focus,
+.public-form-group textarea:focus,
+.public-form-group select:focus {
+  outline: none;
+  border-color: #354920;
+  background: #fafafa;
+  box-shadow: 0 0 0 3px rgba(53, 73, 32, 0.1);
+}
+
+.public-form-group textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.public-form-group small {
+  color: #2a2a2a;
+  font-size: 0.85rem;
+  margin-top: 5px;
+}
+
+.public-checkbox-group {
+  margin: 20px 0;
+}
+
+.public-checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.public-checkbox-group input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.public-form-disclaimer {
+  background: linear-gradient(135deg, #17a2b8, #138496);
+  color: white;
+  padding: 20px;
+  border-radius: 8px;
+  margin: 30px 0;
+}
+
+.public-form-disclaimer p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.public-form-actions {
+  display: flex;
+  gap: 20px;
+  justify-content: flex-end;
+  margin-top: 30px;
+}
+
+.public-btn-cancel,
+.public-btn-submit {
+  padding: 15px 40px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.public-btn-cancel {
+  background: #6c757d;
+  color: white;
+}
+
+.public-btn-cancel:hover {
+  background: #5a6268;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(108, 117, 125, 0.3);
+}
+
+.public-btn-submit {
+  background: linear-gradient(135deg, #354920 0%, #4a6b2c 100%);
+  color: white;
+}
+
+.public-btn-submit:hover {
+  background: linear-gradient(135deg, #4a6b2c 0%, #354920 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(53, 73, 32, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .public-reports-header {
+    padding: 40px 20px;
+    margin-bottom: 40px;
+  }
+
+  .public-reports-header h1 {
+    font-size: 2rem;
+  }
+
+  .public-reports-header p {
+    font-size: 1rem;
+  }
+
+  .public-reports-form {
+    padding: 30px 20px;
+  }
+
+  .public-form-row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .public-alert-emergency {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .public-form-actions {
+    flex-direction: column;
+  }
+
+  .public-btn-cancel,
+  .public-btn-submit {
+    width: 100%;
+  }
+}

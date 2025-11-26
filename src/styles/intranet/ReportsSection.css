@@ -524,8 +524,8 @@
 
 .detail-body {
   padding: 25px;
-  flex: 1;
   background: #242930;
+  min-height: 150px;
 }
 
 .detail-body h4 {
@@ -538,10 +538,12 @@
 }
 
 .detail-body p {
-  color: #a0a0a0;
+  color: #e0e0e0;
   font-size: 1rem;
-  line-height: 1.7;
+  line-height: 1.8;
   margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
 }
 
 .detail-actions {

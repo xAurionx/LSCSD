@@ -15,31 +15,31 @@ function ServicesDetail() {
       icon: 'fa-solid fa-gun',
       title: 'Reportar Arma Perdida o Robada',
       description: 'Informa de manera segura la pérdida o robo de tu arma de fuego para ayudar a prevenir su uso indebido.',
-      link: '#roboarmas'
+      link: '/lost-weapons'
     },
     {
       icon: 'fas fa-file-alt',
-      title: 'Enviar un Informe de Delito',
+      title: 'Enviar una Denuncia',
       description: 'Reporta delitos no urgentes o proporciona información sobre actividades sospechosas en línea.',
-      link: '#report'
+      link: '/reports'
     },
     {
-      icon: 'fas fa-heart',
-      title: 'Comunidad LGBTQ+',
-      description: 'Nuestro compromiso y recursos dedicados a servir y proteger a la comunidad LGBTQ+ con respeto.',
-      link: '#lgbtq'
+      icon: 'fas fa-handcuffs',
+      title: 'Registro de Custodia',
+      description: 'Consulta información sobre personas bajo custodia del departamento y el estado de los arrestos.',
+      link: '/custody'
     },
     {
       icon: 'fas fa-users',
       title: 'Programas Comunitarios',
       description: 'Conoce nuestros programas de alcance comunitario, vigilancia vecinal e iniciativas de prevención del delito.',
-      link: '#community'
+      link: '/community'
     },
     {
       icon: 'fa-solid fa-question',
       title: 'Preguntas Frecuentes (FAQ)',
       description: 'Encuentra respuestas rápidas a preguntas comunes sobre nuestros servicios y procedimientos.',
-      link: '#faq'
+      link: '/faq'
     },
     
   ]

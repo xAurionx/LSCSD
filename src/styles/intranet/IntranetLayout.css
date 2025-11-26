@@ -125,8 +125,9 @@
   flex-direction: column;
   background: rgba(0, 0, 0, 0.2);
   border-left: 2px solid #4a6b2c;
-  margin: 5px 0 10px 15px;
+  margin: 5px 0 10px 0;
   padding: 5px 0;
+  list-style: none;
   animation: slideDown 0.3s ease;
 }
 
@@ -142,17 +143,18 @@
 }
 
 .submenu button {
-  padding: 10px 15px 10px 25px;
+  padding: 10px 15px 10px 15px;
   background: transparent;
   border: none;
   color: #a0a0a0;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   font-size: 0.9rem;
   transition: all 0.3s ease;
   border-left: 3px solid transparent;
+  position: relative;
 }
 
 .submenu button:hover {
@@ -171,6 +173,7 @@
 .submenu button i.fa-circle {
   font-size: 0.4rem;
   color: #4a6b2c;
+  flex-shrink: 0;
 }
 
 .submenu button.active i.fa-circle {
@@ -180,17 +183,26 @@
 .submenu button span:not(.badge-small) {
   flex: 1;
   text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .submenu button .badge-small {
   background: #4a6b2c;
   color: white;
   font-size: 0.7rem;
-  padding: 2px 6px;
-  border-radius: 10px;
+  padding: 3px 8px;
+  border-radius: 12px;
   font-weight: 700;
-  min-width: 18px;
+  min-width: 22px;
+  max-width: 40px;
   text-align: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .submenu button.active .badge-small {

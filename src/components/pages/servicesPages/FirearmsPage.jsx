@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import '../../styles/pages/FirearmsPage.css'
+import { useState, useEffect } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import '../../../styles/pages/servicesPages/FirearmsPage.css'
 
 const licenses = [
   {
@@ -100,6 +100,7 @@ const licenses = [
 
 function FirearmsPage() {
   const navigate = useNavigate()
+  const { licenseId } = useParams()
   const [selectedLicense, setSelectedLicense] = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({
@@ -118,10 +119,30 @@ function FirearmsPage() {
     criminalRecordDetails: ''
   })
 
+  // Cargar licencia desde la URL
+  useEffect(() => {
+    if (licenseId) {
+      const license = licenses.find(l => l.id === licenseId)
+      if (license) {
+        setSelectedLicense(license)
+        setShowForm(false)
+      } else {
+        // Si no existe la licencia, redirigir a la página principal de firearms
+        navigate('/firearms', { replace: true })
+      }
+    } else {
+      setSelectedLicense(null)
+      setShowForm(false)
+    }
+  }, [licenseId, navigate])
+
   const handleLicenseSelect = (license) => {
-    setSelectedLicense(license)
-    setShowForm(false)
+    navigate(`/firearms/${license.id}`)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleBackToLicenses = () => {
+    navigate('/firearms')
   }
 
   const handleApplyClick = () => {
@@ -161,6 +182,7 @@ function FirearmsPage() {
     })
     setShowForm(false)
     setSelectedLicense(null)
+    navigate('/firearms')
   }
 
   return (
@@ -175,7 +197,7 @@ function FirearmsPage() {
         {/* Vista detallada de licencia seleccionada */}
         {selectedLicense && !showForm && (
           <section className="license-detail">
-            <button className="back-btn" onClick={() => setSelectedLicense(null)}>
+            <button className="back-btn" onClick={handleBackToLicenses}>
               ← Volver a todas las licencias
             </button>
             

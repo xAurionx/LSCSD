@@ -1,4 +1,4 @@
-import '../../styles/pages/CustodyPage.css'
+import '../../../styles/pages/servicesPages/CustodyPage.css'
 
 const jailInfo = {
   name: 'Centro de Detención del Condado de Los Santos',

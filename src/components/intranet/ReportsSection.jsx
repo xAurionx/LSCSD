@@ -313,12 +313,20 @@ function ReportsSection() {
     setReports(reports.map(report => 
       report.id === reportId ? { ...report, status: newStatus } : report
     ))
+    // Actualizar el reporte seleccionado si es el que se está modificando
+    if (selectedReport?.id === reportId) {
+      setSelectedReport({ ...selectedReport, status: newStatus })
+    }
   }
 
   const handleAssignment = (reportId, officer) => {
     setReports(reports.map(report => 
       report.id === reportId ? { ...report, assignedTo: officer, status: 'in-progress' } : report
     ))
+    // Actualizar el reporte seleccionado si es el que se está modificando
+    if (selectedReport?.id === reportId) {
+      setSelectedReport({ ...selectedReport, assignedTo: officer, status: 'in-progress' })
+    }
   }
 
   const getSeverityColor = (severity) => {

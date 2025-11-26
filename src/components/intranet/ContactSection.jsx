@@ -189,6 +189,10 @@ function ContactSection() {
     setMessages(messages.map(msg => 
       msg.id === messageId ? { ...msg, status: newStatus } : msg
     ))
+    // Actualizar el mensaje seleccionado si es el que se está modificando
+    if (selectedMessage?.id === messageId) {
+      setSelectedMessage({ ...selectedMessage, status: newStatus })
+    }
   }
 
   const getPriorityColor = (priority) => {
