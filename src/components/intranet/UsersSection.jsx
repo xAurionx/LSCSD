@@ -1,162 +1,54 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { usersAPI } from '../../services/api'
 import '../../styles/intranet/UsersSection.css'
 
 function UsersSection() {
   const [searchTerm, setSearchTerm] = useState('')
   const [filterDepartment, setFilterDepartment] = useState('all')
   const [filterRank, setFilterRank] = useState('all')
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  const [users] = useState([
-    {
-      id: 1,
-      name: 'Michael Torres',
-      discordId: 'Torres#1234',
-      email: 'mtorres@lscsd.gov',
-      rank: 'Deputy',
-      department: 'Patrol',
-      status: 'active',
-      joinDate: '2024-08-15',
-      lastLogin: '2025-11-24 14:30',
-      avatar: 'https://via.placeholder.com/60'
-    },
-    {
-      id: 2,
-      name: 'Sarah Johnson',
-      discordId: 'SJohnson#5678',
-      email: 'sjohnson@lscsd.gov',
-      rank: 'Senior Deputy',
-      department: 'Investigations',
-      status: 'active',
-      joinDate: '2024-06-20',
-      lastLogin: '2025-11-24 16:45',
-      avatar: 'https://via.placeholder.com/60'
-    },
-    {
-      id: 3,
-      name: 'David Martinez',
-      discordId: 'DMartinez#9012',
-      email: 'dmartinez@lscsd.gov',
-      rank: 'Corporal',
-      department: 'Patrol',
-      status: 'active',
-      joinDate: '2024-03-10',
-      lastLogin: '2025-11-24 18:20',
-      avatar: 'https://via.placeholder.com/60'
-    },
-    {
-      id: 4,
-      name: 'Emily Rodriguez',
-      discordId: 'ERodriguez#3456',
-      email: 'erodriguez@lscsd.gov',
-      rank: 'Deputy',
-      department: 'Traffic',
-      status: 'active',
-      joinDate: '2024-09-05',
-      lastLogin: '2025-11-24 12:15',
-      avatar: 'https://via.placeholder.com/60'
-    },
-    {
-      id: 5,
-      name: 'James Wilson',
-      discordId: 'JWilson#7890',
-      email: 'jwilson@lscsd.gov',
-      rank: 'Sergeant',
-      department: 'Patrol',
-      status: 'active',
-      joinDate: '2024-01-12',
-      lastLogin: '2025-11-24 10:00',
-      avatar: 'https://via.placeholder.com/60'
-    },
-    {
-      id: 6,
-      name: 'Lisa Anderson',
-      discordId: 'LAnderson#2345',
-      email: 'landerson@lscsd.gov',
-      rank: 'Deputy',
-      department: 'Investigations',
-      status: 'inactive',
-      joinDate: '2024-10-18',
-      lastLogin: '2025-11-15 09:30',
-      avatar: 'https://via.placeholder.com/60'
-    },
-    {
-      id: 7,
-      name: 'Robert Brown',
-      discordId: 'RBrown#6789',
-      email: 'rbrown@lscsd.gov',
-      rank: 'Lieutenant',
-      department: 'Administration',
-      status: 'active',
-      joinDate: '2023-11-05',
-      lastLogin: '2025-11-24 17:00',
-      avatar: 'https://via.placeholder.com/60'
-    },
-    {
-      id: 8,
-      name: 'Jennifer Lee',
-      discordId: 'JLee#0123',
-      email: 'jlee@lscsd.gov',
-      rank: 'Senior Deputy',
-      department: 'Traffic',
-      status: 'active',
-      joinDate: '2024-07-22',
-      lastLogin: '2025-11-24 15:45',
-      avatar: 'https://via.placeholder.com/60'
-    },
-    {
-      id: 9,
-      name: 'Christopher Davis',
-      discordId: 'CDavis#4567',
-      email: 'cdavis@lscsd.gov',
-      rank: 'Captain',
-      department: 'Patrol',
-      status: 'active',
-      joinDate: '2023-08-30',
-      lastLogin: '2025-11-24 13:20',
-      avatar: 'https://via.placeholder.com/60'
-    },
-    {
-      id: 10,
-      name: 'Amanda Garcia',
-      discordId: 'AGarcia#8901',
-      email: 'agarcia@lscsd.gov',
-      rank: 'Deputy',
-      department: 'K9 Unit',
-      status: 'active',
-      joinDate: '2024-11-01',
-      lastLogin: '2025-11-24 11:30',
-      avatar: 'https://via.placeholder.com/60'
-    },
-    {
-      id: 11,
-      name: 'Daniel Clark',
-      discordId: 'DClark#2468',
-      email: 'dclark@lscsd.gov',
-      rank: 'Corporal',
-      department: 'SWAT',
-      status: 'active',
-      joinDate: '2024-04-15',
-      lastLogin: '2025-11-24 19:10',
-      avatar: 'https://via.placeholder.com/60'
-    },
-    {
-      id: 12,
-      name: 'Patricia Moore',
-      discordId: 'PMoore#1357',
-      email: 'pmoore@lscsd.gov',
-      rank: 'Sergeant',
-      department: 'Investigations',
-      status: 'suspended',
-      joinDate: '2024-02-28',
-      lastLogin: '2025-11-10 08:45',
-      avatar: 'https://via.placeholder.com/60'
+  // Cargar usuarios desde el backend
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        setLoading(true)
+        const data = await usersAPI.getAll()
+        setUsers(data)
+        setError(null)
+      } catch (err) {
+        console.error('Error loading users:', err)
+        setError('Error al cargar los usuarios')
+      } finally {
+        setLoading(false)
+      }
     }
-  ])
 
-  const departments = ['all', 'Patrol', 'Traffic', 'Investigations', 'Administration', 'K9 Unit', 'SWAT']
-  const ranks = ['all', 'Deputy', 'Senior Deputy', 'Corporal', 'Sergeant', 'Lieutenant', 'Captain', 'Commander', 'Sheriff']
+    fetchUsers()
+  }, [])
 
-  const filteredUsers = users.filter(user => {
+  const departments = ['all', 'Patrol', 'Traffic', 'Investigations', 'Administration', 'K9 Unit', 'SWAT', 'Criminal Investigation Division']
+  const ranks = ['all', 'Deputy', 'Senior Deputy', 'Corporal', 'Sergeant', 'Lieutenant', 'Captain', 'Commander', 'Sheriff', 'Detective']
+
+  // Mapear usuarios del backend al formato del frontend
+  const mappedUsers = users.map(user => ({
+    id: user.id,
+    name: user.discordUsername || 'Usuario',
+    discordId: user.discordId,
+    email: user.discordEmail || 'N/A',
+    rank: user.rank || 'N/A',
+    department: user.department || 'N/A',
+    status: 'active', // Por ahora todos activos
+    joinDate: user.createdAt ? new Date(user.createdAt).toISOString().split('T')[0] : 'N/A',
+    lastLogin: user.updatedAt ? new Date(user.updatedAt).toLocaleString('es-ES') : 'N/A',
+    avatar: user.discordAvatar ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.discordAvatar}.png` : 'https://via.placeholder.com/60',
+    badgeNumber: user.badgeNumber || 'N/A',
+    applicationRoles: user.applicationRoles || []
+  }))
+
+  const filteredUsers = mappedUsers.filter(user => {
     const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          user.discordId.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          user.email.toLowerCase().includes(searchTerm.toLowerCase())
@@ -183,9 +75,34 @@ function UsersSection() {
     }
   }
 
-  const activeUsers = users.filter(u => u.status === 'active').length
-  const inactiveUsers = users.filter(u => u.status === 'inactive').length
-  const suspendedUsers = users.filter(u => u.status === 'suspended').length
+  const activeUsers = mappedUsers.filter(u => u.status === 'active').length
+  const inactiveUsers = mappedUsers.filter(u => u.status === 'inactive').length
+  const suspendedUsers = mappedUsers.filter(u => u.status === 'suspended').length
+
+  if (loading) {
+    return (
+      <div className="users-section">
+        <div className="loading-container">
+          <i className="fas fa-spinner fa-spin fa-3x"></i>
+          <p>Cargando usuarios...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="users-section">
+        <div className="error-container">
+          <i className="fas fa-exclamation-triangle fa-3x"></i>
+          <p>{error}</p>
+          <button onClick={() => window.location.reload()} className="btn-retry">
+            <i className="fas fa-redo"></i> Reintentar
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="users-section">
@@ -197,7 +114,7 @@ function UsersSection() {
         </div>
         <div className="header-stats">
           <div className="stat-box">
-            <span className="stat-value">{users.length}</span>
+            <span className="stat-value">{mappedUsers.length}</span>
             <span className="stat-label">Total Usuarios</span>
           </div>
           <div className="stat-box active-stat">

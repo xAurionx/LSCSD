@@ -1,84 +1,33 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { usersAPI } from '../../services/api'
 import '../../styles/intranet/RanksSection.css'
 
 function RanksSection() {
   const [selectedUser, setSelectedUser] = useState(null)
   const [showAssignModal, setShowAssignModal] = useState(false)
   const [selectedRank, setSelectedRank] = useState('')
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      name: 'Michael Torres',
-      discordId: 'Torres#1234',
-      currentRank: 'Deputy',
-      department: 'Patrol',
-      joinDate: '2024-08-15',
-      avatar: 'https://via.placeholder.com/50'
-    },
-    {
-      id: 2,
-      name: 'Sarah Johnson',
-      discordId: 'SJohnson#5678',
-      currentRank: 'Senior Deputy',
-      department: 'Investigations',
-      joinDate: '2024-06-20',
-      avatar: 'https://via.placeholder.com/50'
-    },
-    {
-      id: 3,
-      name: 'David Martinez',
-      discordId: 'DMartinez#9012',
-      currentRank: 'Corporal',
-      department: 'Patrol',
-      joinDate: '2024-03-10',
-      avatar: 'https://via.placeholder.com/50'
-    },
-    {
-      id: 4,
-      name: 'Emily Rodriguez',
-      discordId: 'ERodriguez#3456',
-      currentRank: 'Deputy',
-      department: 'Traffic',
-      joinDate: '2024-09-05',
-      avatar: 'https://via.placeholder.com/50'
-    },
-    {
-      id: 5,
-      name: 'James Wilson',
-      discordId: 'JWilson#7890',
-      currentRank: 'Sergeant',
-      department: 'Patrol',
-      joinDate: '2024-01-12',
-      avatar: 'https://via.placeholder.com/50'
-    },
-    {
-      id: 6,
-      name: 'Lisa Anderson',
-      discordId: 'LAnderson#2345',
-      currentRank: 'Deputy',
-      department: 'Investigations',
-      joinDate: '2024-10-18',
-      avatar: 'https://via.placeholder.com/50'
-    },
-    {
-      id: 7,
-      name: 'Robert Brown',
-      discordId: 'RBrown#6789',
-      currentRank: 'Lieutenant',
-      department: 'Administration',
-      joinDate: '2023-11-05',
-      avatar: 'https://via.placeholder.com/50'
-    },
-    {
-      id: 8,
-      name: 'Jennifer Lee',
-      discordId: 'JLee#0123',
-      currentRank: 'Senior Deputy',
-      department: 'Traffic',
-      joinDate: '2024-07-22',
-      avatar: 'https://via.placeholder.com/50'
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  // Cargar usuarios desde el backend
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        setLoading(true)
+        const data = await usersAPI.getAll()
+        setUsers(data)
+        setError(null)
+      } catch (err) {
+        console.error('Error loading users:', err)
+        setError('Error al cargar los usuarios')
+      } finally {
+        setLoading(false)
+      }
     }
-  ])
+
+    fetchUsers()
+  }, [])
 
   const ranks = [
     { id: 'deputy', name: 'Deputy', level: 1, color: '#6c757d' },
@@ -96,7 +45,7 @@ function RanksSection() {
 
   const handleAssignRank = (user) => {
     setSelectedUser(user)
-    setSelectedRank(user.currentRank)
+    setSelectedRank(user.rank)
     setShowAssignModal(true)
   }
 
@@ -104,7 +53,7 @@ function RanksSection() {
     if (selectedUser && selectedRank) {
       setUsers(users.map(user => 
         user.id === selectedUser.id 
-          ? { ...user, currentRank: selectedRank }
+          ? { ...user, rank: selectedRank }
           : user
       ))
       setShowAssignModal(false)
@@ -124,6 +73,44 @@ function RanksSection() {
     return rank ? rank.color : '#6c757d'
   }
 
+  // Mapear usuarios del backend al formato del frontend
+  const mappedUsers = users.map(user => ({
+    id: user.id,
+    name: user.discordUsername || 'Usuario',
+    discordId: user.discordId,
+    currentRank: user.rank || 'Deputy',
+    department: user.department || 'N/A',
+    joinDate: user.createdAt ? new Date(user.createdAt).toISOString().split('T')[0] : 'N/A',
+    avatar: user.discordAvatar ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.discordAvatar}.png` : 'https://via.placeholder.com/50'
+  }))
+
+  // Mostrar loading
+  if (loading) {
+    return (
+      <div className="ranks-section">
+        <div className="loading-container">
+          <i className="fas fa-spinner fa-spin"></i>
+          <p>Cargando usuarios...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Mostrar error
+  if (error) {
+    return (
+      <div className="ranks-section">
+        <div className="error-container">
+          <i className="fas fa-exclamation-triangle"></i>
+          <p>{error}</p>
+          <button onClick={() => window.location.reload()} className="btn-retry">
+            Reintentar
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="ranks-section">
       <div className="section-header">
@@ -131,9 +118,9 @@ function RanksSection() {
           <h2><i className="fas fa-star"></i> Gestión de Rangos</h2>
           <p>Administra los rangos de todos los miembros del departamento</p>
         </div>
-        <div className="header-stats">
+          <div className="header-stats">
           <div className="stat-box">
-            <span className="stat-value">{users.length}</span>
+            <span className="stat-value">{mappedUsers.length}</span>
             <span className="stat-label">Total Usuarios</span>
           </div>
           <div className="stat-box">
@@ -170,7 +157,7 @@ function RanksSection() {
             </tr>
           </thead>
           <tbody>
-            {users.map((user) => (
+            {mappedUsers.map((user) => (
               <tr key={user.id}>
                 <td>
                   <div className="user-cell">

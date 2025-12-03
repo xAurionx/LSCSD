@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { reportsAPI } from '../../services/api'
 import '../../styles/intranet/ReportsSection.css'
 
 function ReportsSection() {
@@ -6,299 +7,48 @@ function ReportsSection() {
   const [filterStatus, setFilterStatus] = useState('all')
   const [filterCrime, setFilterCrime] = useState('all')
   const [searchTerm, setSearchTerm] = useState('')
+  const [reports, setReports] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  const [reports, setReports] = useState([
-    {
-      id: 1,
-      reportNumber: 'DN-2025-001234',
-      reporterName: 'María González',
-      reporterContact: 'mgonzalez@email.com',
-      reporterPhone: '555-0123',
-      crimeType: 'robbery',
-      title: 'Robo a mano armada en tienda de conveniencia',
-      description: 'Dos sujetos encapuchados ingresaron a la tienda 24/7 en Main Street aproximadamente a las 22:30. Uno de ellos portaba un arma de fuego y amenazó al cajero. Se llevaron aproximadamente $2,500 en efectivo y productos. Tengo grabaciones de las cámaras de seguridad.',
-      location: 'Main Street #456, Los Santos',
-      date: '2025-11-25 08:30',
-      incidentDate: '2025-11-24 22:30',
-      status: 'new',
-      severity: 'high',
-      assignedTo: null
-    },
-    {
-      id: 2,
-      reportNumber: 'DN-2025-001235',
-      reporterName: 'Carlos Ramírez',
-      reporterContact: 'cramirez@email.com',
-      reporterPhone: '555-0456',
-      crimeType: 'assault',
-      title: 'Agresión física en bar',
-      description: 'Fui agredido físicamente por un grupo de personas en el bar "El Rincón" alrededor de la 1:00 AM. Recibí golpes en la cara y costillas. Tengo testigos y busqué atención médica. Tengo fotos de las lesiones y reporte médico.',
-      location: 'Bar El Rincón, 5th Avenue #789',
-      date: '2025-11-25 06:15',
-      incidentDate: '2025-11-25 01:00',
-      status: 'in-progress',
-      severity: 'high',
-      assignedTo: 'Detective Martinez'
-    },
-    {
-      id: 3,
-      reportNumber: 'DN-2025-001236',
-      reporterName: 'Ana López',
-      reporterContact: 'alopez@email.com',
-      reporterPhone: '555-0789',
-      crimeType: 'vandalism',
-      title: 'Vandalismo en propiedad privada',
-      description: 'Durante la noche del sábado, desconocidos pintaron grafitis obscenos en la fachada de mi casa y rayaron mi vehículo. Los daños se estiman en $3,000. Mis vecinos reportan haber visto un vehículo sospechoso.',
-      location: 'Oak Street #234',
-      date: '2025-11-24 20:00',
-      incidentDate: '2025-11-23 23:00',
-      status: 'resolved',
-      severity: 'medium',
-      assignedTo: 'Officer Johnson'
-    },
-    {
-      id: 4,
-      reportNumber: 'DN-2025-001237',
-      reporterName: 'Roberto Torres',
-      reporterContact: 'rtorres@email.com',
-      reporterPhone: '555-1234',
-      crimeType: 'theft',
-      title: 'Robo de vehículo',
-      description: 'Mi vehículo Honda Civic color azul, placas ABC-1234, fue robado del estacionamiento de mi edificio. Lo dejé estacionado a las 7 PM y a las 7 AM ya no estaba. Tengo seguro y documentos del vehículo.',
-      location: 'Parking Edificio Sunset, Sunset Boulevard',
-      date: '2025-11-24 16:45',
-      incidentDate: '2025-11-24 07:00',
-      status: 'in-progress',
-      severity: 'high',
-      assignedTo: 'Detective Brown'
-    },
-    {
-      id: 5,
-      reportNumber: 'DN-2025-001238',
-      reporterName: 'Laura Mendoza',
-      reporterContact: 'lmendoza@email.com',
-      reporterPhone: '555-5678',
-      crimeType: 'fraud',
-      title: 'Fraude bancario y robo de identidad',
-      description: 'Descubrí transacciones no autorizadas en mi cuenta bancaria por un total de $8,500. Alguien está usando mi información personal para abrir cuentas. He contactado al banco pero necesito ayuda legal. Tengo todos los estados de cuenta.',
-      location: 'Online/Digital',
-      date: '2025-11-24 14:20',
-      incidentDate: '2025-11-20 00:00',
-      status: 'in-progress',
-      severity: 'high',
-      assignedTo: 'Detective Wilson'
-    },
-    {
-      id: 6,
-      reportNumber: 'DN-2025-001239',
-      reporterName: 'Miguel Ángel Ruiz',
-      reporterContact: 'maruiz@email.com',
-      reporterPhone: '555-9012',
-      crimeType: 'domestic-violence',
-      title: 'Violencia doméstica',
-      description: 'Mi pareja me ha estado agrediendo física y verbalmente. Ayer escaló y me golpeó dejándome moretones visibles. Temo por mi seguridad y la de mis hijos. Necesito ayuda urgente y una orden de protección.',
-      location: 'Dirección confidencial',
-      date: '2025-11-24 11:30',
-      incidentDate: '2025-11-23 20:00',
-      status: 'resolved',
-      severity: 'urgent',
-      assignedTo: 'Detective Garcia'
-    },
-    {
-      id: 7,
-      reportNumber: 'DN-2025-001240',
-      reporterName: 'Pedro Sánchez',
-      reporterContact: 'psanchez@email.com',
-      reporterPhone: '555-3456',
-      crimeType: 'burglary',
-      title: 'Allanamiento de morada',
-      description: 'Entraron a mi casa mientras estaba trabajando. Forzaron la puerta trasera. Se llevaron TV, laptop, joyas y efectivo. Total estimado $12,000. La casa quedó desordenada. Vecinos vieron una camioneta blanca sospechosa.',
-      location: 'Maple Avenue #567',
-      date: '2025-11-23 18:45',
-      incidentDate: '2025-11-23 13:00',
-      status: 'in-progress',
-      severity: 'high',
-      assignedTo: 'Detective Smith'
-    },
-    {
-      id: 8,
-      reportNumber: 'DN-2025-001241',
-      reporterName: 'Carmen Jiménez',
-      reporterContact: 'cjimenez@email.com',
-      reporterPhone: '555-7890',
-      crimeType: 'drug-activity',
-      title: 'Actividad de narcotráfico en el vecindario',
-      description: 'He observado actividad sospechosa en la casa del 890 de Pine Street. Tráfico constante de personas a todas horas, especialmente de noche. Autos que llegan y se van en minutos. Creo que están vendiendo drogas. Temo represalias.',
-      location: 'Pine Street #890 (casa vecina)',
-      date: '2025-11-23 15:00',
-      incidentDate: '2025-11-01 00:00',
-      status: 'new',
-      severity: 'high',
-      assignedTo: null
-    },
-    {
-      id: 9,
-      reportNumber: 'DN-2025-001242',
-      reporterName: 'Jorge Castro',
-      reporterContact: 'jcastro@email.com',
-      reporterPhone: '555-2345',
-      crimeType: 'harassment',
-      title: 'Acoso y amenazas',
-      description: 'Un ex compañero de trabajo me está acosando. Me envía mensajes amenazantes constantemente, aparece en lugares donde estoy, y me ha seguido a casa. Tengo capturas de pantalla de todos los mensajes y estoy muy asustado.',
-      location: 'Múltiples ubicaciones',
-      date: '2025-11-23 12:30',
-      incidentDate: '2025-11-15 00:00',
-      status: 'in-progress',
-      severity: 'medium',
-      assignedTo: 'Officer Davis'
-    },
-    {
-      id: 10,
-      reportNumber: 'DN-2025-001243',
-      reporterName: 'Isabel Morales',
-      reporterContact: 'imorales@email.com',
-      reporterPhone: '555-6789',
-      crimeType: 'cybercrime',
-      title: 'Extorsión digital y ciberbullying',
-      description: 'Alguien hackeó mis redes sociales y está publicando información privada y fotos íntimas. Me están extorsionando pidiendo $5,000 para no seguir publicando contenido. Tengo capturas de las amenazas.',
-      location: 'Online/Digital',
-      date: '2025-11-23 09:15',
-      incidentDate: '2025-11-22 18:00',
-      status: 'new',
-      severity: 'urgent',
-      assignedTo: null
-    },
-    {
-      id: 11,
-      reportNumber: 'DN-2025-001244',
-      reporterName: 'Fernando Vega',
-      reporterContact: 'fvega@email.com',
-      reporterPhone: '555-0147',
-      crimeType: 'assault',
-      title: 'Intento de secuestro',
-      description: 'Mientras caminaba con mi hija de 8 años, un vehículo se detuvo y un hombre intentó persuadirla de subir. Logré alejarla pero el sujeto huyó. Tengo descripción del vehículo y del sospechoso. Mi hija está traumatizada.',
-      location: 'Park Avenue cerca de la escuela',
-      date: '2025-11-22 17:30',
-      incidentDate: '2025-11-22 15:45',
-      status: 'in-progress',
-      severity: 'urgent',
-      assignedTo: 'Detective Rodriguez'
-    },
-    {
-      id: 12,
-      reportNumber: 'DN-2025-001245',
-      reporterName: 'Patricia Herrera',
-      reporterContact: 'pherrera@email.com',
-      reporterPhone: '555-2580',
-      crimeType: 'vandalism',
-      title: 'Daños a propiedad comercial',
-      description: 'Mi restaurante fue vandalizado durante el fin de semana. Rompieron todas las ventanas y pintaron amenazas en las paredes. Esto parece relacionado con mi negativa a pagar "protección" a un grupo local.',
-      location: 'Restaurante La Esquina, 12th Street',
-      date: '2025-11-22 14:00',
-      incidentDate: '2025-11-21 23:00',
-      status: 'resolved',
-      severity: 'high',
-      assignedTo: 'Detective Lee'
-    },
-    {
-      id: 13,
-      reportNumber: 'DN-2025-001246',
-      reporterName: 'Antonio Delgado',
-      reporterContact: 'adelgado@email.com',
-      reporterPhone: '555-3691',
-      crimeType: 'theft',
-      title: 'Robo de bicicleta',
-      description: 'Mi bicicleta de montaña valuada en $1,200 fue robada del rack de bicicletas afuera del gimnasio. Tenía candado pero lo cortaron. Tengo fotos de la bicicleta y número de serie.',
-      location: 'Gimnasio FitZone, Ocean Drive',
-      date: '2025-11-22 10:30',
-      incidentDate: '2025-11-21 19:00',
-      status: 'new',
-      severity: 'low',
-      assignedTo: null
-    },
-    {
-      id: 14,
-      reportNumber: 'DN-2025-001247',
-      reporterName: 'Sofía Ramírez',
-      reporterContact: 'sramirez@email.com',
-      reporterPhone: '555-4702',
-      crimeType: 'fraud',
-      title: 'Estafa inmobiliaria',
-      description: 'Pagué $15,000 de depósito por un apartamento que nunca existió. El "agente" desapareció con mi dinero. Tengo contrato falso y registros de transferencias. Investigué y hay más víctimas.',
-      location: 'Ubicación ficticia: Palm Towers',
-      date: '2025-11-21 16:20',
-      incidentDate: '2025-11-18 00:00',
-      status: 'in-progress',
-      severity: 'high',
-      assignedTo: 'Detective Chen'
-    },
-    {
-      id: 15,
-      reportNumber: 'DN-2025-001248',
-      reporterName: 'Ricardo Flores',
-      reporterContact: 'rflores@email.com',
-      reporterPhone: '555-5813',
-      crimeType: 'burglary',
-      title: 'Intento de robo a negocio',
-      description: 'Intentaron robar mi ferretería durante la madrugada. La alarma los ahuyentó pero lograron dañar la cerradura y romper un vidrio. Las cámaras capturaron todo. Daños estimados en $800.',
-      location: 'Ferretería El Martillo, Industrial Ave',
-      date: '2025-11-21 13:45',
-      incidentDate: '2025-11-21 03:30',
-      status: 'resolved',
-      severity: 'medium',
-      assignedTo: 'Officer Taylor'
-    },
-    {
-      id: 16,
-      reportNumber: 'DN-2025-001249',
-      reporterName: 'Gabriela Ortiz',
-      reporterContact: 'gortiz@email.com',
-      reporterPhone: '555-6924',
-      crimeType: 'drug-activity',
-      title: 'Venta de drogas en parque público',
-      description: 'El parque comunitario se ha convertido en punto de venta de drogas. Hay jóvenes vendiendo abiertamente, especialmente por las tardes. Los niños están expuestos a esto. Varios vecinos estamos preocupados.',
-      location: 'Central Community Park',
-      date: '2025-11-21 11:00',
-      incidentDate: '2025-11-10 00:00',
-      status: 'new',
-      severity: 'high',
-      assignedTo: null
-    },
-    {
-      id: 17,
-      reportNumber: 'DN-2025-001250',
-      reporterName: 'Andrés Medina',
-      reporterContact: 'amedina@email.com',
-      reporterPhone: '555-7035',
-      crimeType: 'assault',
-      title: 'Agresión con arma blanca',
-      description: 'Fui asaltado camino a casa. El agresor me amenazó con un cuchillo y exigió mi billetera y celular. Me resistí y me cortó en el brazo. Logré escapar y busqué ayuda médica. Tengo descripción del agresor.',
-      location: 'Callejón entre 8th y 9th Street',
-      date: '2025-11-20 22:15',
-      incidentDate: '2025-11-20 21:30',
-      status: 'in-progress',
-      severity: 'urgent',
-      assignedTo: 'Detective Anderson'
-    },
-    {
-      id: 18,
-      reportNumber: 'DN-2025-001251',
-      reporterName: 'Daniela Rojas',
-      reporterContact: 'drojas@email.com',
-      reporterPhone: '555-8146',
-      crimeType: 'harassment',
-      title: 'Acoso sexual en el trabajo',
-      description: 'Mi supervisor me ha estado acosando sexualmente durante meses. Comentarios inapropiados, contacto físico no deseado, y ahora amenazas sobre mi empleo si no accedo. Tengo correos y mensajes como evidencia.',
-      location: 'Empresa TechCorp (confidencial)',
-      date: '2025-11-20 19:00',
-      incidentDate: '2025-09-01 00:00',
-      status: 'in-progress',
-      severity: 'high',
-      assignedTo: 'Detective Moore'
+  // Cargar reportes desde el backend
+  useEffect(() => {
+    const fetchReports = async () => {
+      try {
+        setLoading(true)
+        const data = await reportsAPI.getAll()
+        setReports(data)
+        setError(null)
+      } catch (err) {
+        console.error('Error loading reports:', err)
+        setError('Error al cargar los reportes')
+      } finally {
+        setLoading(false)
+      }
     }
-  ])
 
-  const filteredReports = reports.filter(report => {
+    fetchReports()
+  }, [])
+
+  // Mapear reportes del backend al formato del frontend
+  const mappedReports = reports.map(report => ({
+    id: report.id,
+    reportNumber: report.reportNumber || 'N/A',
+    reporterName: report.reporterName,
+    reporterContact: report.reporterEmail || 'N/A',
+    reporterPhone: report.reporterPhone || 'N/A',
+    crimeType: report.reportType?.toLowerCase().replace(/\s+/g, '-') || 'other',
+    title: `${report.reportType} - ${report.location}`,
+    description: report.description,
+    location: report.location,
+    date: report.createdAt ? new Date(report.createdAt).toLocaleString('es-ES') : 'N/A',
+    incidentDate: report.incidentDate ? new Date(report.incidentDate).toLocaleString('es-ES') : 'N/A',
+    status: report.status === 'Pendiente' ? 'new' : report.status === 'En Investigación' ? 'in-progress' : report.status === 'Resuelta' ? 'resolved' : 'new',
+    severity: 'medium', // Por ahora todos tienen severidad media
+    assignedTo: report.assignedOfficer || null
+  }))
+
+  const filteredReports = mappedReports.filter(report => {
     const matchesSearch = 
       report.reportNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
       report.reporterName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -327,6 +77,33 @@ function ReportsSection() {
     if (selectedReport?.id === reportId) {
       setSelectedReport({ ...selectedReport, assignedTo: officer, status: 'in-progress' })
     }
+  }
+
+  // Mostrar loading
+  if (loading) {
+    return (
+      <div className="reports-section">
+        <div className="loading-container">
+          <i className="fas fa-spinner fa-spin"></i>
+          <p>Cargando reportes...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Mostrar error
+  if (error) {
+    return (
+      <div className="reports-section">
+        <div className="error-container">
+          <i className="fas fa-exclamation-triangle"></i>
+          <p>{error}</p>
+          <button onClick={() => window.location.reload()} className="btn-retry">
+            Reintentar
+          </button>
+        </div>
+      </div>
+    )
   }
 
   const getSeverityColor = (severity) => {
@@ -374,10 +151,10 @@ function ReportsSection() {
     }
   }
 
-  const newReports = reports.filter(r => r.status === 'new').length
-  const inProgressReports = reports.filter(r => r.status === 'in-progress').length
-  const resolvedReports = reports.filter(r => r.status === 'resolved').length
-  const urgentReports = reports.filter(r => r.severity === 'urgent').length
+  const newReports = mappedReports.filter(r => r.status === 'new').length
+  const inProgressReports = mappedReports.filter(r => r.status === 'in-progress').length
+  const resolvedReports = mappedReports.filter(r => r.status === 'resolved').length
+  const urgentReports = mappedReports.filter(r => r.severity === 'urgent').length
 
   return (
     <div className="reports-section">

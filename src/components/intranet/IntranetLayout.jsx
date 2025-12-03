@@ -6,6 +6,7 @@ import RanksSection from './RanksSection'
 import UsersSection from './UsersSection'
 import ContactSection from './ContactSection'
 import ReportsSection from './ReportsSection'
+import LostWeaponsSection from './LostWeaponsSection'
 import FormBuilderSection from './FormBuilderSection'
 import FormSubmissionsSection from './FormSubmissionsSection'
 import '../../styles/intranet/IntranetLayout.css'
@@ -57,7 +58,7 @@ function IntranetLayout() {
       case 'firearms':
         return <FirearmsSection selectedLicenseType={selectedLicenseType} />
       case 'lost-weapons':
-        return <div className="section-placeholder">Reportes de Armas Perdidas/Robadas</div>
+        return <LostWeaponsSection />
       case 'reports':
         return <ReportsSection />
       case 'contact':
@@ -228,7 +229,9 @@ function IntranetLayout() {
         <div className="intranet-topbar">
           <h1>{getSectionTitle(activeSection)}</h1>
           <div className="topbar-user">
-            <img src="/assets/default-avatar.jpg" alt="User" onError={(e) => e.target.src = 'https://via.placeholder.com/40'} />
+            <div className="user-avatar-placeholder">
+              <i className="fas fa-user-circle"></i>
+            </div>
             <div className="user-info">
               <span className="user-name">John Doe</span>
               <span className="user-rank">Sheriff</span>

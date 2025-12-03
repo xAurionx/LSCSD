@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE_URL = 'http://localhost:5000/api'
+const API_BASE_URL = 'http://localhost:5241/api/'
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -42,6 +42,208 @@ export const servicesAPI = {
   }
 }
 
+// Users API
+export const usersAPI = {
+  getAll: async () => {
+    try {
+      const response = await apiClient.get('/auth/users')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching users:', error)
+      throw error
+    }
+  },
+  
+  getById: async (id) => {
+    try {
+      const response = await apiClient.get(`/auth/profile/${id}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching user:', error)
+      throw error
+    }
+  },
+  
+  updateRoles: async (id, roles) => {
+    try {
+      const response = await apiClient.put(`/auth/roles/${id}`, { applicationRoles: roles })
+      return response.data
+    } catch (error) {
+      console.error('Error updating user roles:', error)
+      throw error
+    }
+  },
+  
+  updateProfile: async (id, profileData) => {
+    try {
+      const response = await apiClient.put(`/auth/profile/${id}`, profileData)
+      return response.data
+    } catch (error) {
+      console.error('Error updating user profile:', error)
+      throw error
+    }
+  }
+}
+
+// Reports API
+export const reportsAPI = {
+  getAll: async () => {
+    try {
+      const response = await apiClient.get('/reports')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching reports:', error)
+      throw error
+    }
+  },
+  
+  getById: async (id) => {
+    try {
+      const response = await apiClient.get(`/reports/${id}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching report:', error)
+      throw error
+    }
+  },
+  
+  create: async (reportData) => {
+    try {
+      const response = await apiClient.post('/reports', reportData)
+      return response.data
+    } catch (error) {
+      console.error('Error creating report:', error)
+      throw error
+    }
+  },
+  
+  updateStatus: async (id, status) => {
+    try {
+      const response = await apiClient.put(`/reports/${id}/status`, { status })
+      return response.data
+    } catch (error) {
+      console.error('Error updating report status:', error)
+      throw error
+    }
+  }
+}
+
+// Contact API
+export const contactAPI = {
+  getAll: async () => {
+    try {
+      const response = await apiClient.get('/contact')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching contact messages:', error)
+      throw error
+    }
+  },
+  
+  create: async (messageData) => {
+    try {
+      const response = await apiClient.post('/contact', messageData)
+      return response.data
+    } catch (error) {
+      console.error('Error creating contact message:', error)
+      throw error
+    }
+  },
+  
+  updateStatus: async (id, status) => {
+    try {
+      const response = await apiClient.put(`/contact/${id}/status`, { status })
+      return response.data
+    } catch (error) {
+      console.error('Error updating message status:', error)
+      throw error
+    }
+  }
+}
+
+// Firearm Licenses API
+export const firearmLicensesAPI = {
+  getAll: async () => {
+    try {
+      const response = await apiClient.get('/firearmLicenses')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching firearm licenses:', error)
+      throw error
+    }
+  },
+  
+  getById: async (id) => {
+    try {
+      const response = await apiClient.get(`/firearmLicenses/${id}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching firearm license:', error)
+      throw error
+    }
+  },
+
+  getByType: async (licenseType) => {
+    try {
+      const response = await apiClient.get(`/firearmLicenses/type/${licenseType}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching firearm licenses by type:', error)
+      throw error
+    }
+  },
+
+  getByStatus: async (status) => {
+    try {
+      const response = await apiClient.get(`/firearmLicenses/status/${status}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching firearm licenses by status:', error)
+      throw error
+    }
+  },
+  
+  create: async (applicationData) => {
+    try {
+      const response = await apiClient.post('/firearmLicenses', applicationData)
+      return response.data
+    } catch (error) {
+      console.error('Error creating firearm license application:', error)
+      throw error
+    }
+  },
+  
+  updateStatus: async (id, statusData) => {
+    try {
+      const response = await apiClient.put(`/firearmLicenses/${id}/status`, statusData)
+      return response.data
+    } catch (error) {
+      console.error('Error updating license status:', error)
+      throw error
+    }
+  },
+
+  addCommunication: async (id, communicationData) => {
+    try {
+      const response = await apiClient.post(`/firearmLicenses/${id}/communication`, communicationData)
+      return response.data
+    } catch (error) {
+      console.error('Error adding communication:', error)
+      throw error
+    }
+  },
+
+  delete: async (id) => {
+    try {
+      const response = await apiClient.delete(`/firearmLicenses/${id}`)
+      return response.data
+    } catch (error) {
+      console.error('Error deleting license application:', error)
+      throw error
+    }
+  }
+}
+
 // News API
 export const newsAPI = {
   getAll: async (limit = 10, skip = 0) => {
@@ -62,6 +264,69 @@ export const newsAPI = {
   getById: async (id) => {
     const response = await apiClient.get(`/news/${id}`)
     return response.data
+  }
+}
+
+// Lost Weapons API
+export const lostWeaponsAPI = {
+  getAll: async () => {
+    try {
+      const response = await apiClient.get('/lostWeapons')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching lost weapons:', error)
+      throw error
+    }
+  },
+  
+  getById: async (id) => {
+    try {
+      const response = await apiClient.get(`/lostWeapons/${id}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching lost weapon:', error)
+      throw error
+    }
+  },
+  
+  searchBySerial: async (serialNumber) => {
+    try {
+      const response = await apiClient.get(`/lostWeapons/search/${serialNumber}`)
+      return response.data
+    } catch (error) {
+      console.error('Error searching lost weapons:', error)
+      throw error
+    }
+  },
+  
+  create: async (weaponData) => {
+    try {
+      const response = await apiClient.post('/lostWeapons', weaponData)
+      return response.data
+    } catch (error) {
+      console.error('Error creating lost weapon report:', error)
+      throw error
+    }
+  },
+  
+  updateStatus: async (id, statusData) => {
+    try {
+      const response = await apiClient.put(`/lostWeapons/${id}/status`, statusData)
+      return response.data
+    } catch (error) {
+      console.error('Error updating lost weapon status:', error)
+      throw error
+    }
+  },
+
+  addCommunication: async (id, communicationData) => {
+    try {
+      const response = await apiClient.post(`/lostWeapons/${id}/communication`, communicationData)
+      return response.data
+    } catch (error) {
+      console.error('Error adding communication:', error)
+      throw error
+    }
   }
 }
 

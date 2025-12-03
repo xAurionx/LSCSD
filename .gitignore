@@ -44,3 +44,21 @@ coverage/
 # Temporary files
 *.tmp
 *.temp
+
+# .NET
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.user
+*.suo
+*.cache
+.vs/
+*.DotSettings.user
+
+# .NET Environment
+backend/.env
+backend/.env.local
+backend/.env.development
+backend/.env.production

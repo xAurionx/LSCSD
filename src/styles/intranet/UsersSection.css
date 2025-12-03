@@ -405,3 +405,60 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Loading and Error States */
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #a0a0a0;
+  text-align: center;
+}
+
+.loading-container i {
+  color: #FFD700;
+  margin-bottom: 20px;
+}
+
+.loading-container p {
+  font-size: 1.2rem;
+  color: #c0c0c0;
+}
+
+.error-container i {
+  color: #dc3545;
+  margin-bottom: 20px;
+}
+
+.error-container p {
+  font-size: 1.2rem;
+  color: #c0c0c0;
+  margin-bottom: 20px;
+}
+
+.btn-retry {
+  background: #FFD700;
+  color: #1a1d23;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.btn-retry:hover {
+  background: #ffed4e;
+  transform: translateY(-2px);
+}
+
+.btn-retry i {
+  color: #1a1d23;
+}

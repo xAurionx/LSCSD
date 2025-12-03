@@ -1,0 +1,707 @@
+.lost-weapons-section {
+  width: 100%;
+}
+
+/* Header */
+.lost-weapons-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.lost-weapons-header h2 {
+  color: #FFD700;
+  font-size: 1.8rem;
+  margin: 0;
+}
+
+.lost-weapons-header h2 i {
+  color: #ff6b6b;
+  margin-right: 0.5rem;
+}
+
+/* Search Box */
+.lost-weapons-search-box {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.lost-weapons-search-box input {
+  padding: 0.7rem 1rem;
+  background: #1a1d23;
+  border: 1px solid #2c3e50;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  min-width: 300px;
+  color: #e0e0e0;
+}
+
+.lost-weapons-search-box input:focus {
+  outline: none;
+  border-color: #4a6b2c;
+  background: #242930;
+}
+
+.lost-weapons-search-box input::placeholder {
+  color: #666;
+}
+
+.lost-weapons-search-box button {
+  padding: 0.7rem 1.2rem;
+  background: #4a6b2c;
+  color: #FFD700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.lost-weapons-search-box button:hover {
+  background: #5a7b3c;
+  transform: translateY(-2px);
+}
+
+.lost-weapons-search-box button i {
+  margin-right: 0.5rem;
+}
+
+/* Stats */
+.lost-weapons-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.lost-weapons-stat-item {
+  background: #242930;
+  border: 1px solid #2c3e50;
+  border-left: 4px solid #4a6b2c;
+  padding: 1.5rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.lost-weapons-stat-item i {
+  font-size: 2rem;
+  color: #FFD700;
+}
+
+.lost-weapons-stat-item span {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #e0e0e0;
+}
+
+/* Table */
+.lost-weapons-table {
+  background: #242930;
+  border: 1px solid #2c3e50;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.lost-weapons-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lost-weapons-table thead {
+  background: #1a1d23;
+  border-bottom: 2px solid #4a6b2c;
+}
+
+.lost-weapons-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #FFD700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.lost-weapons-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #2c3e50;
+  color: #e0e0e0;
+}
+
+.lost-weapons-table tbody tr:hover {
+  background: #2a3139;
+}
+
+.lost-weapons-table code {
+  background: #1a1d23;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  color: #FFD700;
+  border: 1px solid #2c3e50;
+}
+
+.lost-weapons-table small {
+  color: #a0a0a0;
+  font-size: 0.85rem;
+}
+
+.lost-weapons-btn-view-small {
+  padding: 0.5rem 1rem;
+  background: #4a6b2c;
+  color: #FFD700;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.lost-weapons-btn-view-small:hover {
+  background: #5a7b3c;
+  transform: translateY(-2px);
+}
+
+.lost-weapons-btn-view-small i {
+  margin-right: 0.3rem;
+}
+
+/* Status Badges */
+.lost-weapons-status-badge {
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.lost-weapons-status-badge.lost-weapons-reported {
+  background: #2c3e50;
+  color: #FFD700;
+  border: 1px solid #4a6b2c;
+}
+
+.lost-weapons-status-badge.lost-weapons-investigating {
+  background: #1a1d23;
+  color: #4a9eff;
+  border: 1px solid #4a9eff;
+}
+
+.lost-weapons-status-badge.lost-weapons-found {
+  background: #1a1d23;
+  color: #4a6b2c;
+  border: 1px solid #4a6b2c;
+}
+
+.lost-weapons-status-badge.lost-weapons-closed {
+  background: #1a1d23;
+  color: #ff6b6b;
+  border: 1px solid #ff6b6b;
+}
+
+/* Detail View */
+.lost-weapons-detail-view {
+  background: #242930;
+  border: 1px solid #2c3e50;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.lost-weapons-detail-header {
+  background: #1a1d23;
+  border-bottom: 2px solid #4a6b2c;
+  color: #FFD700;
+  padding: 1.5rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.lost-weapons-detail-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.lost-weapons-btn-back {
+  padding: 0.6rem 1.2rem;
+  background: #2c3e50;
+  color: #FFD700;
+  border: 1px solid #4a6b2c;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.lost-weapons-btn-back:hover {
+  background: #4a6b2c;
+  transform: translateY(-2px);
+}
+
+.lost-weapons-btn-back i {
+  margin-right: 0.5rem;
+}
+
+.lost-weapons-detail-content-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 2rem;
+  padding: 2rem;
+}
+
+@media (max-width: 1200px) {
+  .lost-weapons-detail-content-wrapper {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lost-weapons-detail-section {
+  margin-bottom: 2rem;
+}
+
+.lost-weapons-detail-section h3 {
+  color: #FFD700;
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #2c3e50;
+}
+
+.lost-weapons-detail-section h3 i {
+  color: #4a6b2c;
+  margin-right: 0.5rem;
+}
+
+.lost-weapons-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.lost-weapons-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.lost-weapons-detail-item.lost-weapons-full-width {
+  grid-column: 1 / -1;
+}
+
+.lost-weapons-detail-item .lost-weapons-label {
+  font-size: 0.85rem;
+  color: #a0a0a0;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.lost-weapons-detail-item .lost-weapons-value {
+  font-size: 1rem;
+  color: #e0e0e0;
+}
+
+.lost-weapons-detail-text {
+  padding: 1rem;
+  background: #1a1d23;
+  border: 1px solid #2c3e50;
+  border-radius: 8px;
+  color: #e0e0e0;
+  line-height: 1.6;
+}
+
+/* Weapon Card */
+.lost-weapons-weapon-card {
+  background: #1a1d23;
+  border: 2px solid #4a6b2c;
+  border-left: 4px solid #FFD700;
+  color: #e0e0e0;
+  padding: 1.5rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.lost-weapons-weapon-icon {
+  font-size: 3rem;
+  color: #FFD700;
+  opacity: 0.9;
+}
+
+.lost-weapons-weapon-details {
+  flex: 1;
+}
+
+.lost-weapons-weapon-type {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #FFD700;
+}
+
+.lost-weapons-weapon-specs {
+  font-size: 0.95rem;
+  margin-bottom: 0.3rem;
+  color: #a0a0a0;
+}
+
+.lost-weapons-weapon-specs.lost-weapons-serial {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #2c3e50;
+}
+
+.lost-weapons-weapon-specs code {
+  background: #242930;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  color: #FFD700;
+  font-weight: 600;
+  letter-spacing: 1px;
+  border: 1px solid #2c3e50;
+}
+
+/* Chat Section */
+.lost-weapons-chat-section {
+  background: #242930;
+  padding: 1.5rem;
+  border: 1px solid #2c3e50;
+  border-radius: 12px;
+}
+
+.lost-weapons-chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 500px;
+}
+
+.lost-weapons-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: #1a1d23;
+  border: 1px solid #2c3e50;
+  border-radius: 8px;
+}
+
+.lost-weapons-chat-message {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 4px solid #4a6b2c;
+}
+
+.lost-weapons-chat-message.lost-weapons-custom {
+  background: #242930;
+  border-left-color: #4a9eff;
+  border: 1px solid #4a9eff;
+}
+
+.lost-weapons-chat-message.lost-weapons-found {
+  background: #242930;
+  border-left-color: #4a6b2c;
+  border: 1px solid #4a6b2c;
+}
+
+.lost-weapons-chat-message.lost-weapons-closed {
+  background: #242930;
+  border-left-color: #ff6b6b;
+  border: 1px solid #ff6b6b;
+}
+
+.lost-weapons-chat-message.lost-weapons-pending-user {
+  background: #242930;
+  border-left-color: #FFD700;
+  border: 1px solid #FFD700;
+}
+
+.lost-weapons-message-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.lost-weapons-message-sender {
+  font-weight: 600;
+  color: #FFD700;
+}
+
+.lost-weapons-message-time {
+  color: #a0a0a0;
+}
+
+.lost-weapons-message-content {
+  color: #e0e0e0;
+  line-height: 1.5;
+}
+
+.lost-weapons-message-footer {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #2c3e50;
+  font-size: 0.8rem;
+  color: #4a9eff;
+  font-weight: 600;
+}
+
+.lost-weapons-no-messages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #a0a0a0;
+  text-align: center;
+}
+
+.lost-weapons-no-messages i {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  color: #4a9eff;
+}
+
+.lost-weapons-chat-input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lost-weapons-quick-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.lost-weapons-quick-action {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.3s;
+}
+
+.lost-weapons-quick-action.lost-weapons-found {
+  background: #1a1d23;
+  color: #4a6b2c;
+  border: 1px solid #4a6b2c;
+}
+
+.lost-weapons-quick-action.lost-weapons-found:hover {
+  background: #4a6b2c;
+  color: #FFD700;
+}
+
+.lost-weapons-quick-action.lost-weapons-closed {
+  background: #1a1d23;
+  color: #ff6b6b;
+  border: 1px solid #ff6b6b;
+}
+
+.lost-weapons-quick-action.lost-weapons-closed:hover {
+  background: #ff6b6b;
+  color: #fff;
+}
+
+.lost-weapons-quick-action.lost-weapons-pending-user {
+  background: #1a1d23;
+  color: #FFD700;
+  border: 1px solid #FFD700;
+}
+
+.lost-weapons-quick-action.lost-weapons-pending-user:hover {
+  background: #FFD700;
+  color: #1a1d23;
+}
+
+.lost-weapons-chat-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lost-weapons-chat-input {
+  width: 100%;
+  padding: 0.8rem;
+  background: #1a1d23;
+  border: 1px solid #2c3e50;
+  border-radius: 8px;
+  resize: vertical;
+  font-family: inherit;
+  color: #e0e0e0;
+}
+
+.lost-weapons-chat-input:focus {
+  outline: none;
+  border-color: #4a6b2c;
+  background: #242930;
+}
+
+.lost-weapons-btn-send-message {
+  padding: 0.8rem 1.5rem;
+  background: #4a6b2c;
+  color: #FFD700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.lost-weapons-btn-send-message:hover:not(:disabled) {
+  background: #5a7b3c;
+  transform: translateY(-2px);
+}
+
+.lost-weapons-btn-send-message:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lost-weapons-btn-send-message i {
+  margin-right: 0.5rem;
+}
+
+/* Actions */
+.lost-weapons-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.lost-weapons-btn-status {
+  padding: 1rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s;
+}
+
+.lost-weapons-btn-status:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lost-weapons-btn-status.lost-weapons-found {
+  background: #4a6b2c;
+  color: #FFD700;
+  border: 1px solid #4a6b2c;
+}
+
+.lost-weapons-btn-status.lost-weapons-found:hover:not(:disabled) {
+  background: #5a7b3c;
+  transform: translateY(-2px);
+}
+
+.lost-weapons-btn-status.lost-weapons-investigating {
+  background: #1a1d23;
+  color: #4a9eff;
+  border: 1px solid #4a9eff;
+}
+
+.lost-weapons-btn-status.lost-weapons-investigating:hover:not(:disabled) {
+  background: #4a9eff;
+  color: #1a1d23;
+  transform: translateY(-2px);
+}
+
+.lost-weapons-btn-status.lost-weapons-closed {
+  background: #1a1d23;
+  color: #ff6b6b;
+  border: 1px solid #ff6b6b;
+}
+
+.lost-weapons-btn-status.lost-weapons-closed:hover:not(:disabled) {
+  background: #ff6b6b;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.lost-weapons-btn-print {
+  padding: 1rem;
+  background: #2c3e50;
+  color: #FFD700;
+  border: 1px solid #4a6b2c;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.lost-weapons-btn-print:hover {
+  background: #4a6b2c;
+  transform: translateY(-2px);
+}
+
+/* Loading & Error States */
+.lost-weapons-loading-container,
+.lost-weapons-error-container,
+.lost-weapons-no-data-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem;
+  background: #242930;
+  border: 1px solid #2c3e50;
+  border-radius: 12px;
+}
+
+.lost-weapons-loading-container i {
+  font-size: 3rem;
+  color: #4a6b2c;
+  margin-bottom: 1rem;
+}
+
+.lost-weapons-error-container i {
+  font-size: 3rem;
+  color: #ff6b6b;
+  margin-bottom: 1rem;
+}
+
+.lost-weapons-no-data-container i {
+  font-size: 3rem;
+  color: #a0a0a0;
+  margin-bottom: 1rem;
+}
+
+.lost-weapons-loading-container p,
+.lost-weapons-error-container p,
+.lost-weapons-no-data-container p {
+  color: #e0e0e0;
+  font-size: 1.1rem;
+}
+
+.lost-weapons-btn-retry {
+  margin-top: 1rem;
+  padding: 0.8rem 1.5rem;
+  background: #4a6b2c;
+  color: #FFD700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.lost-weapons-btn-retry:hover {
+  background: #5a7b3c;
+  transform: translateY(-2px);
+}
+
+.btn-retry:hover {
+  background: #764ba2;
+  transform: translateY(-2px);
+}

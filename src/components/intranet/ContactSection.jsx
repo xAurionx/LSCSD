@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { contactAPI } from '../../services/api'
 import '../../styles/intranet/ContactSection.css'
 
 function ContactSection() {
@@ -6,176 +7,43 @@ function ContactSection() {
   const [filterStatus, setFilterStatus] = useState('all')
   const [filterPriority, setFilterPriority] = useState('all')
   const [searchTerm, setSearchTerm] = useState('')
+  const [messages, setMessages] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      name: 'Carlos Mendoza',
-      email: 'cmendoza@email.com',
-      phone: '555-0123',
-      subject: 'Consulta sobre licencia de armas',
-      message: 'Hola, quisiera saber qué documentos necesito para tramitar una licencia CCW. He vivido en Los Santos por 3 años y cumplo con todos los requisitos. ¿Cuánto tiempo tarda el proceso?',
-      date: '2025-11-24 16:30',
-      status: 'new',
-      priority: 'medium'
-    },
-    {
-      id: 2,
-      name: 'Maria Rodriguez',
-      email: 'mrodriguez@email.com',
-      phone: '555-0456',
-      subject: 'Reporte de accidente de tránsito',
-      message: 'Necesito reportar un accidente que ocurrió en la intersección de Main St y 5th Ave. El otro conductor se dio a la fuga. Tengo fotos y el número de placa. ¿Pueden ayudarme?',
-      date: '2025-11-24 14:15',
-      status: 'in-progress',
-      priority: 'high'
-    },
-    {
-      id: 3,
-      name: 'John Anderson',
-      email: 'janderson@email.com',
-      phone: '555-0789',
-      subject: 'Solicitud de antecedentes penales',
-      message: 'Buenos días, necesito obtener un certificado de antecedentes penales para un trámite de empleo. ¿Cuál es el procedimiento y cuánto cuesta?',
-      date: '2025-11-24 10:45',
-      status: 'resolved',
-      priority: 'low'
-    },
-    {
-      id: 4,
-      name: 'Emily Chen',
-      email: 'echen@email.com',
-      phone: '555-1234',
-      subject: 'Ruido excesivo en vecindario',
-      message: 'Llevo varias noches sin poder dormir debido a una fiesta en la casa de al lado. La música está muy alta y hay mucho ruido. Ya he intentado hablar con los vecinos pero no hacen caso. ¿Qué puedo hacer?',
-      date: '2025-11-23 23:30',
-      status: 'new',
-      priority: 'medium'
-    },
-    {
-      id: 5,
-      name: 'Robert Taylor',
-      email: 'rtaylor@email.com',
-      phone: '555-5678',
-      subject: 'Vehículo abandonado en mi calle',
-      message: 'Hay un vehículo abandonado frente a mi casa desde hace más de una semana. Parece estar descompuesto y está ocupando espacio de estacionamiento público. ¿Pueden remolcarlo?',
-      date: '2025-11-23 18:20',
-      status: 'in-progress',
-      priority: 'low'
-    },
-    {
-      id: 6,
-      name: 'Sarah Williams',
-      email: 'swilliams@email.com',
-      phone: '555-9012',
-      subject: '¡URGENTE! Violencia doméstica',
-      message: 'Necesito ayuda urgente. Escucho gritos y golpes del apartamento vecino. Parece que alguien está en peligro. Por favor envíen ayuda inmediatamente. Es el apartamento 302.',
-      date: '2025-11-23 15:10',
-      status: 'resolved',
-      priority: 'urgent'
-    },
-    {
-      id: 7,
-      name: 'David Martinez',
-      email: 'dmartinez@email.com',
-      phone: '555-3456',
-      subject: 'Información sobre empleo en LSCSD',
-      message: 'Estoy interesado en unirme al departamento de policía. Tengo experiencia militar y me gustaría saber sobre oportunidades de empleo, requisitos y proceso de selección.',
-      date: '2025-11-23 12:00',
-      status: 'new',
-      priority: 'low'
-    },
-    {
-      id: 8,
-      name: 'Jennifer Lopez',
-      email: 'jlopez@email.com',
-      phone: '555-7890',
-      subject: 'Robo en residencia',
-      message: 'Entraron a robar a mi casa mientras estaba de vacaciones. Se llevaron joyas, electrónicos y documentos importantes. Ya tomé fotos de todo. ¿Cuándo pueden venir a tomar mi declaración?',
-      date: '2025-11-22 20:45',
-      status: 'in-progress',
-      priority: 'high'
-    },
-    {
-      id: 9,
-      name: 'Michael Brown',
-      email: 'mbrown@email.com',
-      phone: '555-2345',
-      subject: 'Felicitaciones al departamento',
-      message: 'Quiero agradecer al oficial Johnson por su profesionalismo durante el incidente de tráfico del viernes pasado. Fue muy amable y resolvió la situación eficientemente. ¡Gran trabajo!',
-      date: '2025-11-22 16:30',
-      status: 'resolved',
-      priority: 'low'
-    },
-    {
-      id: 10,
-      name: 'Lisa Davis',
-      email: 'ldavis@email.com',
-      phone: '555-6789',
-      subject: 'Solicitud de patrullaje adicional',
-      message: 'Hola, soy presidenta de la asociación de vecinos de Oak Street. Últimamente hemos notado un aumento en actividad sospechosa. ¿Podrían aumentar el patrullaje en nuestra área?',
-      date: '2025-11-22 14:15',
-      status: 'new',
-      priority: 'medium'
-    },
-    {
-      id: 11,
-      name: 'Thomas Wilson',
-      email: 'twilson@email.com',
-      phone: '555-0147',
-      subject: 'Estafa por internet',
-      message: 'Fui víctima de una estafa en línea. Me pidieron información bancaria prometiendo un préstamo y ahora mi cuenta está vacía. Tengo todos los correos electrónicos como evidencia.',
-      date: '2025-11-21 11:30',
-      status: 'in-progress',
-      priority: 'high'
-    },
-    {
-      id: 12,
-      name: 'Amanda Garcia',
-      email: 'agarcia@email.com',
-      phone: '555-2580',
-      subject: 'Perro perdido - ayuda para buscarlo',
-      message: 'He perdido a mi perro Golden Retriever llamado Max. Desapareció en el área del parque central. ¿Pueden ayudarme a buscarlo o si alguien lo reporta? Tiene collar azul con mi número.',
-      date: '2025-11-21 09:00',
-      status: 'resolved',
-      priority: 'low'
-    },
-    {
-      id: 13,
-      name: 'Christopher Lee',
-      email: 'clee@email.com',
-      phone: '555-3691',
-      subject: 'Vandalismo en propiedad comercial',
-      message: 'Mi negocio fue vandalizado anoche. Pintaron grafitis en las paredes exteriores y rompieron dos ventanas. Tengo video de las cámaras de seguridad. ¿Necesito hacer una denuncia formal?',
-      date: '2025-11-20 08:45',
-      status: 'new',
-      priority: 'medium'
-    },
-    {
-      id: 14,
-      name: 'Patricia Moore',
-      email: 'pmoore@email.com',
-      phone: '555-4702',
-      subject: 'Consulta sobre orden de restricción',
-      message: 'Necesito información sobre cómo obtener una orden de restricción contra mi ex pareja. He recibido amenazas y me siento insegura. ¿Cuál es el proceso y qué documentos necesito?',
-      date: '2025-11-20 07:30',
-      status: 'in-progress',
-      priority: 'urgent'
-    },
-    {
-      id: 15,
-      name: 'Daniel Clark',
-      email: 'dclark@email.com',
-      phone: '555-5813',
-      subject: 'Agradecimiento por servicio',
-      message: 'Solo quería expresar mi gratitud por el excelente servicio que brinda el departamento. Me ayudaron a recuperar mi vehículo robado en tiempo récord. ¡Muchas gracias!',
-      date: '2025-11-19 15:20',
-      status: 'resolved',
-      priority: 'low'
+  // Cargar mensajes desde el backend
+  useEffect(() => {
+    const fetchMessages = async () => {
+      try {
+        setLoading(true)
+        const data = await contactAPI.getAll()
+        setMessages(data)
+        setError(null)
+      } catch (err) {
+        console.error('Error loading messages:', err)
+        setError('Error al cargar los mensajes')
+      } finally {
+        setLoading(false)
+      }
     }
-  ])
 
-  const filteredMessages = messages.filter(msg => {
+    fetchMessages()
+  }, [])
+
+  // Mapear mensajes del backend al formato del frontend
+  const mappedMessages = messages.map(msg => ({
+    id: msg.id,
+    name: msg.name,
+    email: msg.email,
+    phone: msg.phone || 'N/A',
+    subject: msg.subject,
+    message: msg.message,
+    date: msg.createdAt ? new Date(msg.createdAt).toLocaleString('es-ES') : 'N/A',
+    status: msg.status === 'Nuevo' ? 'new' : msg.status === 'En Progreso' ? 'in-progress' : msg.status === 'Respondido' ? 'resolved' : 'new',
+    priority: 'medium' // Por ahora todos tienen prioridad media
+  }))
+
+  const filteredMessages = mappedMessages.filter(msg => {
     const matchesSearch = 
       msg.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       msg.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -193,6 +61,33 @@ function ContactSection() {
     if (selectedMessage?.id === messageId) {
       setSelectedMessage({ ...selectedMessage, status: newStatus })
     }
+  }
+
+  // Mostrar loading
+  if (loading) {
+    return (
+      <div className="contact-section">
+        <div className="loading-container">
+          <i className="fas fa-spinner fa-spin"></i>
+          <p>Cargando mensajes...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Mostrar error
+  if (error) {
+    return (
+      <div className="contact-section">
+        <div className="error-container">
+          <i className="fas fa-exclamation-triangle"></i>
+          <p>{error}</p>
+          <button onClick={() => window.location.reload()} className="btn-retry">
+            Reintentar
+          </button>
+        </div>
+      </div>
+    )
   }
 
   const getPriorityColor = (priority) => {
@@ -224,9 +119,9 @@ function ContactSection() {
     }
   }
 
-  const newMessages = messages.filter(m => m.status === 'new').length
-  const inProgressMessages = messages.filter(m => m.status === 'in-progress').length
-  const resolvedMessages = messages.filter(m => m.status === 'resolved').length
+  const newMessages = mappedMessages.filter(m => m.status === 'new').length
+  const inProgressMessages = mappedMessages.filter(m => m.status === 'in-progress').length
+  const resolvedMessages = mappedMessages.filter(m => m.status === 'resolved').length
 
   return (
     <div className="contact-section">

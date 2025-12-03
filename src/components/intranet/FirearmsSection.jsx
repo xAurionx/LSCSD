@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { firearmLicensesAPI } from '../../services/api'
 import '../../styles/intranet/FirearmsSection.css'
 
 function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
@@ -8,6 +9,28 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
   const [chatMessage, setChatMessage] = useState('')
   const [chatHistory, setChatHistory] = useState([])
   const [searchParams, setSearchParams] = useSearchParams()
+  const [applications, setApplications] = useState({})
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+  const [licenseCounts, setLicenseCounts] = useState({
+    pf: 0,
+    ccw: 0,
+    gc: 0,
+    'leo-ccw': 0,
+    hl: 0
+  })
+
+  // Cargar todas las aplicaciones al montar el componente
+  useEffect(() => {
+    loadAllApplications()
+  }, [])
+
+  // Cargar aplicaciones por tipo cuando se selecciona
+  useEffect(() => {
+    if (selectedLicenseType) {
+      loadApplicationsByType(selectedLicenseType)
+    }
+  }, [selectedLicenseType])
 
   useEffect(() => {
     setSelectedLicenseType(externalSelectedType)
@@ -17,6 +40,107 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
     setChatMessage('')
     setSearchParams({})
   }, [externalSelectedType])
+
+  const loadAllApplications = async () => {
+    try {
+      setLoading(true)
+      const data = await firearmLicensesAPI.getAll()
+      
+      // Contar aplicaciones por tipo
+      const counts = {
+        pf: 0,
+        ccw: 0,
+        gc: 0,
+        'leo-ccw': 0,
+        hl: 0
+      }
+      
+      data.forEach(app => {
+        const type = app.licenseType.toLowerCase().replace(/\s+/g, '-')
+        if (counts.hasOwnProperty(type)) {
+          counts[type]++
+        }
+      })
+      
+      setLicenseCounts(counts)
+      setError(null)
+    } catch (err) {
+      console.error('Error loading applications:', err)
+      setError('Error al cargar las solicitudes')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const loadApplicationsByType = async (type) => {
+    try {
+      setLoading(true)
+      const data = await firearmLicensesAPI.getByType(type)
+      
+      // Transformar datos del backend al formato del frontend
+      const mappedApplications = data.map(app => ({
+        id: app.id,
+        applicant: app.fullName,
+        dateSubmitted: new Date(app.createdAt).toLocaleDateString('es-ES'),
+        status: app.status,
+        licenseType: getLicenseTypeName(app.licenseType),
+        formData: {
+          personalInfo: {
+            fullName: app.fullName,
+            discordId: app.discordId,
+            dateOfBirth: new Date(app.dateOfBirth).toLocaleDateString('es-ES'),
+            phoneNumber: app.phoneNumber,
+            email: app.email,
+            address: app.address,
+            nationality: app.nationality
+          },
+          identification: {
+            idNumber: app.idNumber,
+            idExpiration: new Date(app.idExpiration).toLocaleDateString('es-ES'),
+            badgeNumber: app.badgeNumber
+          },
+          background: {
+            criminalRecord: app.criminalRecord,
+            mentalHealth: app.mentalHealth,
+            substanceAbuse: app.substanceAbuse,
+            domesticViolence: app.domesticViolence
+          },
+          reason: app.reason,
+          training: app.training,
+          firearms: JSON.parse(app.firearms || '[]'),
+          references: JSON.parse(app.references || '[]'),
+          department: app.department,
+          rank: app.rank,
+          yearsOfService: app.yearsOfService,
+          supervisor: app.supervisor
+        },
+        // Guardar datos originales para operaciones del backend
+        _originalData: app
+      }))
+      
+      setApplications(prev => ({
+        ...prev,
+        [type]: mappedApplications
+      }))
+      setError(null)
+    } catch (err) {
+      console.error('Error loading applications by type:', err)
+      setError('Error al cargar las solicitudes')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const getLicenseTypeName = (type) => {
+    const typeMap = {
+      'pf': 'PF (Pistola de Fuego)',
+      'ccw': 'CCW (Porte Oculto)',
+      'gc': 'GC (Gun Collector)',
+      'leo-ccw': 'LEO CCW (Law Enforcement Officer)',
+      'hl': 'HL (Hunting License)'
+    }
+    return typeMap[type.toLowerCase()] || type
+  }
 
   // Detectar cambios en la URL para sincronizar el estado
   useEffect(() => {
@@ -62,155 +186,24 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
     // Actualizar URL con el ID de la solicitud
     setSearchParams({ applicationId: application.id })
     
-    // Cargar historial de chat de ejemplo para cada solicitud
-    const exampleChats = {
-      1: [ // John Smith - PF
-        {
-          id: 1,
-          text: '📧 Pendiente de su respuesta: Hemos recibido su solicitud. Por favor confirme que los datos proporcionados son correctos.',
-          timestamp: '2025-11-20 17:00',
-          type: 'pending-user',
-          sender: 'admin',
+    // Cargar historial de comunicaciones desde el backend
+    if (application._originalData && application._originalData.communications) {
+      try {
+        const communications = JSON.parse(application._originalData.communications)
+        // Transformar al formato del chat
+        const formattedChat = communications.map((comm, index) => ({
+          id: index + 1,
+          text: comm.message,
+          timestamp: new Date(comm.timestamp).toLocaleString('es-ES'),
+          type: comm.messageType,
+          sender: comm.sender,
           sentViaDiscord: true
-        },
-        {
-          id: 2,
-          text: 'Datos confirmados. Procedo con la revisión.',
-          timestamp: '2025-11-21 09:30',
-          type: 'custom',
-          sender: 'admin',
-          sentViaDiscord: true
-        }
-      ],
-      2: [ // Maria Garcia - PF
-        {
-          id: 1,
-          text: '⚠️ Se requieren correcciones en su solicitud: Necesitamos que actualice su comprobante de domicilio. El documento proporcionado tiene más de 3 meses.',
-          timestamp: '2025-11-21 14:20',
-          type: 'corrections',
-          sender: 'admin',
-          sentViaDiscord: true
-        },
-        {
-          id: 2,
-          text: '📧 Pendiente de su respuesta: Esperando documentación actualizada.',
-          timestamp: '2025-11-22 10:00',
-          type: 'pending-user',
-          sender: 'admin',
-          sentViaDiscord: true
-        }
-      ],
-      3: [ // Robert Brown - PF
-        {
-          id: 1,
-          text: 'Su solicitud está siendo revisada por el departamento de antecedentes.',
-          timestamp: '2025-11-23 11:00',
-          type: 'custom',
-          sender: 'admin',
-          sentViaDiscord: true
-        },
-        {
-          id: 2,
-          text: 'Verificación de antecedentes completada exitosamente.',
-          timestamp: '2025-11-24 15:30',
-          type: 'custom',
-          sender: 'admin',
-          sentViaDiscord: true
-        },
-        {
-          id: 3,
-          text: '✅ Su solicitud de PF (Pistola de Fuego) ha sido APROBADA. Puede proceder a recoger su licencia en nuestras oficinas.',
-          timestamp: '2025-11-25 09:00',
-          type: 'approved',
-          sender: 'admin',
-          sentViaDiscord: true
-        }
-      ],
-      4: [ // Michael Torres - CCW
-        {
-          id: 1,
-          text: 'Solicitud recibida. Procesando verificación de entrenamiento CCW.',
-          timestamp: '2025-11-23 16:00',
-          type: 'custom',
-          sender: 'admin',
-          sentViaDiscord: true
-        }
-      ],
-      5: [ // Jennifer Lee - CCW
-        {
-          id: 1,
-          text: '⚠️ Se requieren correcciones en su solicitud: Su certificado de entrenamiento CCW ha expirado. Necesitamos uno actualizado.',
-          timestamp: '2025-11-22 12:00',
-          type: 'corrections',
-          sender: 'admin',
-          sentViaDiscord: true
-        },
-        {
-          id: 2,
-          text: '📧 Pendiente de su respuesta: Esperando certificado actualizado de entrenamiento.',
-          timestamp: '2025-11-23 10:00',
-          type: 'pending-user',
-          sender: 'admin',
-          sentViaDiscord: true
-        },
-        {
-          id: 3,
-          text: '❌ Su solicitud de CCW (Porte Oculto) ha sido RECHAZADA. No se recibió la documentación solicitada en el plazo establecido.',
-          timestamp: '2025-11-24 14:00',
-          type: 'rejected',
-          sender: 'admin',
-          sentViaDiscord: true
-        }
-      ],
-      9: [ // Sarah Johnson - GC
-        {
-          id: 1,
-          text: 'Solicitud de coleccionista recibida. Verificando autenticidad de las armas históricas.',
-          timestamp: '2025-11-22 13:00',
-          type: 'custom',
-          sender: 'admin',
-          sentViaDiscord: true
-        },
-        {
-          id: 2,
-          text: 'Verificación con Historical Arms Museum completada.',
-          timestamp: '2025-11-23 11:00',
-          type: 'custom',
-          sender: 'admin',
-          sentViaDiscord: true
-        },
-        {
-          id: 3,
-          text: '✅ Su solicitud de GC (Gun Collector) ha sido APROBADA. Puede proceder a recoger su licencia en nuestras oficinas.',
-          timestamp: '2025-11-24 10:00',
-          type: 'approved',
-          sender: 'admin',
-          sentViaDiscord: true
-        }
-      ],
-      11: [ // Officer Martinez - LEO CCW
-        {
-          id: 1,
-          text: 'Verificando credenciales LEO con LSCSD.',
-          timestamp: '2025-11-23 18:00',
-          type: 'custom',
-          sender: 'admin',
-          sentViaDiscord: true
-        },
-        {
-          id: 2,
-          text: '📧 Pendiente de su respuesta: Necesitamos confirmación de su supervisor, Sgt. Thompson.',
-          timestamp: '2025-11-24 09:00',
-          type: 'pending-user',
-          sender: 'admin',
-          sentViaDiscord: true
-        }
-      ]
-    }
-    
-    // Cargar el historial si existe para esta solicitud
-    if (exampleChats[application.id]) {
-      setChatHistory(exampleChats[application.id])
+        }))
+        setChatHistory(formattedChat)
+      } catch (err) {
+        console.error('Error parsing communications:', err)
+        setChatHistory([])
+      }
     } else {
       setChatHistory([])
     }
@@ -225,8 +218,9 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
     setSearchParams({})
   }
 
-  const handleSendMessage = (messageType = 'custom') => {
+  const handleSendMessage = async (messageType = 'custom') => {
     if (!chatMessage.trim() && messageType === 'custom') return
+    if (!selectedApplication || !selectedApplication._originalData) return
 
     let message = chatMessage
     let messageClass = 'custom'
@@ -255,21 +249,102 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
       sentViaDiscord: true
     }
 
+    // Actualizar UI inmediatamente
     setChatHistory([...chatHistory, newMessage])
     setChatMessage('')
     
-    // Aquí iría la lógica para enviar el mensaje al bot de Discord
-    console.log('Enviando mensaje vía Discord Bot:', newMessage)
+    try {
+      // Enviar mensaje al backend
+      const communicationData = {
+        message: message,
+        messageType: messageClass,
+        sender: 'admin'
+      }
+      
+      await firearmLicensesAPI.addCommunication(
+        selectedApplication._originalData.id,
+        communicationData
+      )
+      
+      // TODO: Cuando implementemos el bot de Discord, aquí se enviará el mensaje
+      // await discordBot.sendMessage(selectedApplication.formData.personalInfo.discordId, message)
+      console.log('✅ Mensaje guardado en BD. Pendiente: enviar vía Discord Bot a', selectedApplication.formData.personalInfo.discordId)
+      
+    } catch (err) {
+      console.error('Error al enviar mensaje:', err)
+      alert('Error al enviar el mensaje. Por favor intente de nuevo.')
+      // Revertir el mensaje en caso de error
+      setChatHistory(chatHistory)
+    }
   }
 
-  const handleApprove = (appId) => {
-    console.log('Aprobar solicitud:', appId)
-    // Aquí iría la lógica para aprobar
+  const handleApprove = async (appId) => {
+    if (!selectedApplication || !selectedApplication._originalData) return
+    
+    try {
+      const statusData = {
+        status: 'approved',
+        reviewedBy: 'Admin', // TODO: Obtener del usuario logueado
+        rejectionReason: null
+      }
+      
+      await firearmLicensesAPI.updateStatus(
+        selectedApplication._originalData.id,
+        statusData
+      )
+      
+      // Actualizar estado local
+      setSelectedApplication({
+        ...selectedApplication,
+        status: 'approved'
+      })
+      
+      // Recargar aplicaciones
+      if (selectedLicenseType) {
+        await loadApplicationsByType(selectedLicenseType)
+      }
+      
+      alert('Solicitud aprobada exitosamente')
+    } catch (err) {
+      console.error('Error al aprobar solicitud:', err)
+      alert('Error al aprobar la solicitud')
+    }
   }
 
-  const handleReject = (appId) => {
-    console.log('Rechazar solicitud:', appId)
-    // Aquí iría la lógica para rechazar
+  const handleReject = async (appId) => {
+    if (!selectedApplication || !selectedApplication._originalData) return
+    
+    const reason = prompt('Ingrese el motivo del rechazo:')
+    if (!reason) return
+    
+    try {
+      const statusData = {
+        status: 'rejected',
+        reviewedBy: 'Admin', // TODO: Obtener del usuario logueado
+        rejectionReason: reason
+      }
+      
+      await firearmLicensesAPI.updateStatus(
+        selectedApplication._originalData.id,
+        statusData
+      )
+      
+      // Actualizar estado local
+      setSelectedApplication({
+        ...selectedApplication,
+        status: 'rejected'
+      })
+      
+      // Recargar aplicaciones
+      if (selectedLicenseType) {
+        await loadApplicationsByType(selectedLicenseType)
+      }
+      
+      alert('Solicitud rechazada')
+    } catch (err) {
+      console.error('Error al rechazar solicitud:', err)
+      alert('Error al rechazar la solicitud')
+    }
   }
 
   const getStatusText = (status) => {
@@ -285,13 +360,22 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
   }
 
   const licenseTypes = [
-    { id: 'pf', name: 'Licencia PF', count: 3 },
-    { id: 'ccw', name: 'Licencia CCW', count: 5 },
-    { id: 'gc', name: 'Licencia GC', count: 2 },
-    { id: 'leo-ccw', name: 'Licencia LEO CCW', count: 1 },
-    { id: 'hl', name: 'Licencia HL', count: 1 }
+    { id: 'pf', name: 'Licencia PF', count: licenseCounts.pf },
+    { id: 'ccw', name: 'Licencia CCW', count: licenseCounts.ccw },
+    { id: 'gc', name: 'Licencia GC', count: licenseCounts.gc },
+    { id: 'leo-ccw', name: 'Licencia LEO CCW', count: licenseCounts['leo-ccw'] },
+    { id: 'hl', name: 'Licencia HL', count: licenseCounts.hl }
   ]
 
+  // Las aplicaciones ahora vienen del backend, eliminar datos hardcodeados
+  // const firearmsApplications se carga dinámicamente con loadApplicationsByType()
+  
+  const getApplications = () => {
+    return applications[selectedLicenseType] || []
+  }
+
+  // Datos de ejemplo comentados - ahora se usan los del backend
+  /*
   const firearmsApplications = {
     pf: [
       { 
@@ -576,6 +660,7 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
       { id: 12, applicant: 'Daniel Clark', dateSubmitted: '2025-11-20', status: 'pending', licenseType: 'HL (Hunting License)' }
     ]
   }
+  */
 
   return (
     <div className="firearms-section">
@@ -910,20 +995,39 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
           <div className="applications-stats">
             <div className="stat-item">
               <i className="fas fa-list"></i>
-              <span>Total: {firearmsApplications[selectedLicenseType]?.length}</span>
+              <span>Total: {getApplications().length}</span>
             </div>
             <div className="stat-item">
               <i className="fas fa-clock"></i>
-              <span>Pendientes: {firearmsApplications[selectedLicenseType]?.filter(a => a.status === 'pending').length}</span>
+              <span>Pendientes: {getApplications().filter(a => a.status === 'pending').length}</span>
             </div>
             <div className="stat-item">
               <i className="fas fa-check-circle"></i>
-              <span>Aprobadas: {firearmsApplications[selectedLicenseType]?.filter(a => a.status === 'approved').length}</span>
+              <span>Aprobadas: {getApplications().filter(a => a.status === 'approved').length}</span>
             </div>
           </div>
 
-          <div className="applications-list">
-            {firearmsApplications[selectedLicenseType]?.map((app) => (
+          {loading ? (
+            <div className="loading-container">
+              <i className="fas fa-spinner fa-spin"></i>
+              <p>Cargando solicitudes...</p>
+            </div>
+          ) : error ? (
+            <div className="error-container">
+              <i className="fas fa-exclamation-circle"></i>
+              <p>{error}</p>
+              <button onClick={() => loadApplicationsByType(selectedLicenseType)} className="btn-retry">
+                Reintentar
+              </button>
+            </div>
+          ) : getApplications().length === 0 ? (
+            <div className="no-data-container">
+              <i className="fas fa-inbox"></i>
+              <p>No hay solicitudes de este tipo</p>
+            </div>
+          ) : (
+            <div className="applications-list">
+              {getApplications().map((app) => (
               <div key={app.id} className="application-item">
                 <div className="application-info">
                   <div className="applicant-name">
@@ -949,7 +1053,8 @@ function FirearmsSection({ selectedLicenseType: externalSelectedType }) {
                 </div>
               </div>
             ))}
-          </div>
+            </div>
+          )}
         </div>
       )}
     </div>
