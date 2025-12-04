@@ -6,24 +6,38 @@ using Microsoft.Extensions.Configuration;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
+using System.Text;
 
 namespace LSCSD.Application.Services
 {
     public class AuthService : IAuthService
     {
         private readonly IRepository<User> _userRepository;
+        private readonly IRepository<Character> _characterRepository;
         private readonly HttpClient _httpClient;
+        private readonly IConfiguration _configuration;
         private readonly string _discordClientId;
         private readonly string _discordClientSecret;
         private readonly string _discordGuildId;
+        private readonly string _discordRedirectUri;
 
-        public AuthService(IRepository<User> userRepository, IHttpClientFactory httpClientFactory, IConfiguration configuration)
+        public AuthService(
+            IRepository<User> userRepository,
+            IRepository<Character> characterRepository,
+            IHttpClientFactory httpClientFactory, 
+            IConfiguration configuration)
         {
             _userRepository = userRepository;
+            _characterRepository = characterRepository;
             _httpClient = httpClientFactory.CreateClient();
+            _configuration = configuration;
             _discordClientId = configuration["Discord:ClientId"] ?? throw new ArgumentNullException("Discord ClientId not configured");
             _discordClientSecret = configuration["Discord:ClientSecret"] ?? throw new ArgumentNullException("Discord ClientSecret not configured");
             _discordGuildId = configuration["Discord:GuildId"] ?? throw new ArgumentNullException("Discord GuildId not configured");
+            _discordRedirectUri = configuration["Discord:RedirectUri"] ?? throw new ArgumentNullException("Discord RedirectUri not configured");
         }
 
         public async Task<LoginResponseDto> AuthenticateWithDiscordAsync(DiscordAuthDto authDto)
@@ -40,66 +54,34 @@ namespace LSCSD.Application.Services
                 var guildMember = await GetGuildMemberAsync(tokenResponse.AccessToken, discordUser.Id);
 
                 // 4. Find or create user in database
-                var user = await GetUserByDiscordIdAsync(discordUser.Id);
-                
-                if (user == null)
-                {
-                    // Create new user
-                    user = new User
-                    {
-                        DiscordId = discordUser.Id,
-                        DiscordUsername = discordUser.Username,
-                        DiscordDiscriminator = discordUser.Discriminator,
-                        DiscordAvatar = discordUser.Avatar,
-                        DiscordEmail = discordUser.Email,
-                        AccessToken = tokenResponse.AccessToken,
-                        RefreshToken = tokenResponse.RefreshToken,
-                        TokenExpiry = DateTime.UtcNow.AddSeconds(tokenResponse.ExpiresIn),
-                        DiscordRoles = guildMember.Roles,
-                        ApplicationRoles = new List<string> { "Citizen" },
-                        IsActive = true,
-                        LastLogin = DateTime.UtcNow
-                    };
+                var user = await GetOrCreateUserAsync(discordUser, tokenResponse, guildMember);
 
-                    await _userRepository.CreateAsync(user);
-                }
-                else
-                {
-                    // Update existing user
-                    user.DiscordUsername = discordUser.Username;
-                    user.DiscordDiscriminator = discordUser.Discriminator;
-                    user.DiscordAvatar = discordUser.Avatar;
-                    user.DiscordEmail = discordUser.Email;
-                    user.AccessToken = tokenResponse.AccessToken;
-                    user.RefreshToken = tokenResponse.RefreshToken;
-                    user.TokenExpiry = DateTime.UtcNow.AddSeconds(tokenResponse.ExpiresIn);
-                    user.DiscordRoles = guildMember.Roles;
-                    user.LastLogin = DateTime.UtcNow;
+                // 5. Generate JWT token (initially without character)
+                var jwtToken = GenerateJwtToken(user, null);
 
-                    await _userRepository.UpdateAsync(user.Id!, user);
-                }
+                // 7. Get user's characters
+                var characters = await _characterRepository.FindAsync(c => c.DiscordId == user.DiscordId);
 
-                // 5. Map roles to application permissions
-                await MapDiscordRolesToApplicationRolesAsync(user);
-
-                // 6. Return login response
+                // 8. Return login response
                 return new LoginResponseDto
                 {
                     UserId = user.Id!,
                     DiscordUsername = user.DiscordUsername,
-                    DiscordAvatar = user.DiscordAvatar,
-                    ApplicationRoles = user.ApplicationRoles,
+                    DiscordAvatar = GetAvatarUrl(discordUser.Id, discordUser.Avatar),
+                    ApplicationRoles = new List<string>(), // User-level roles removed
                     DiscordRoles = user.DiscordRoles,
-                    BadgeNumber = user.BadgeNumber,
-                    Rank = user.Rank,
-                    Department = user.Department,
-                    Token = tokenResponse.AccessToken,
-                    TokenExpiry = user.TokenExpiry ?? DateTime.UtcNow.AddSeconds(tokenResponse.ExpiresIn)
+                    Token = jwtToken,
+                    TokenExpiry = DateTime.UtcNow.AddMinutes(int.Parse(_configuration["Jwt:ExpiryInMinutes"] ?? "1440")),
+                    Characters = characters.ToList()
                 };
+            }
+            catch (HttpRequestException ex)
+            {
+                throw new Exception($"Error de conexión con Discord API: {ex.Message}", ex);
             }
             catch (Exception ex)
             {
-                throw new Exception($"Discord authentication failed: {ex.Message}", ex);
+                throw new Exception($"Error en autenticación con Discord: {ex.Message}", ex);
             }
         }
 
@@ -107,17 +89,25 @@ namespace LSCSD.Application.Services
         {
             var tokenUrl = "https://discord.com/api/oauth2/token";
             
+            // Usar el redirectUri proporcionado o el configurado por defecto
+            var actualRedirectUri = string.IsNullOrEmpty(redirectUri) ? _discordRedirectUri : redirectUri;
+            
             var requestData = new Dictionary<string, string>
             {
                 { "client_id", _discordClientId },
                 { "client_secret", _discordClientSecret },
                 { "grant_type", "authorization_code" },
                 { "code", code },
-                { "redirect_uri", redirectUri }
+                { "redirect_uri", actualRedirectUri }
             };
 
             var response = await _httpClient.PostAsync(tokenUrl, new FormUrlEncodedContent(requestData));
-            response.EnsureSuccessStatusCode();
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                throw new HttpRequestException($"Error al intercambiar código: {error}");
+            }
 
             var json = await response.Content.ReadAsStringAsync();
             var tokenData = JsonSerializer.Deserialize<JsonElement>(json);
@@ -136,8 +126,10 @@ namespace LSCSD.Application.Services
         {
             var userUrl = "https://discord.com/api/users/@me";
             
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-            var response = await _httpClient.GetAsync(userUrl);
+            var request = new HttpRequestMessage(HttpMethod.Get, userUrl);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            
+            var response = await _httpClient.SendAsync(request);
             response.EnsureSuccessStatusCode();
 
             var json = await response.Content.ReadAsStringAsync();
@@ -147,7 +139,7 @@ namespace LSCSD.Application.Services
             {
                 Id = userData.GetProperty("id").GetString() ?? "",
                 Username = userData.GetProperty("username").GetString() ?? "",
-                Discriminator = userData.TryGetProperty("discriminator", out var disc) ? disc.GetString() : null,
+                Discriminator = userData.TryGetProperty("discriminator", out var disc) ? disc.GetString() : "0",
                 Avatar = userData.TryGetProperty("avatar", out var avatar) ? avatar.GetString() : null,
                 Email = userData.TryGetProperty("email", out var email) ? email.GetString() : null,
                 Verified = userData.TryGetProperty("verified", out var verified) ? verified.GetBoolean() : null
@@ -158,12 +150,13 @@ namespace LSCSD.Application.Services
         {
             var memberUrl = $"https://discord.com/api/users/@me/guilds/{_discordGuildId}/member";
             
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-            var response = await _httpClient.GetAsync(memberUrl);
+            var request = new HttpRequestMessage(HttpMethod.Get, memberUrl);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            
+            var response = await _httpClient.SendAsync(request);
             
             if (!response.IsSuccessStatusCode)
             {
-                // User is not in the guild, return empty roles
                 return new DiscordGuildMemberDto { Roles = new List<string>() };
             }
 
@@ -186,25 +179,114 @@ namespace LSCSD.Application.Services
             };
         }
 
-        private async Task MapDiscordRolesToApplicationRolesAsync(User user)
+        private async Task<User> GetOrCreateUserAsync(
+            DiscordUserDto discordUser, 
+            DiscordTokenResponse tokenResponse,
+            DiscordGuildMemberDto guildMember)
         {
-            // TODO: Configure role mapping in appsettings.json
-            // Example mapping:
-            // Discord Role ID -> Application Role
-            // "123456789" -> "Officer"
-            // "987654321" -> "Admin"
+            var existingUsers = await _userRepository.FindAsync(u => u.DiscordId == discordUser.Id);
+            var user = existingUsers.FirstOrDefault();
             
-            var appRoles = new List<string> { "Citizen" };
+            if (user == null)
+            {
+                user = new User
+                {
+                    DiscordId = discordUser.Id,
+                    DiscordUsername = discordUser.Username,
+                    DiscordDiscriminator = discordUser.Discriminator,
+                    DiscordAvatar = discordUser.Avatar,
+                    DiscordEmail = discordUser.Email,
+                    AccessToken = tokenResponse.AccessToken,
+                    RefreshToken = tokenResponse.RefreshToken,
+                    TokenExpiry = DateTime.UtcNow.AddSeconds(tokenResponse.ExpiresIn),
+                    DiscordRoles = guildMember.Roles,
+                    IsActive = true,
+                    LastLogin = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow
+                };
 
-            // This is a placeholder - you should configure actual Discord role IDs
-            if (user.DiscordRoles.Contains("OFFICER_ROLE_ID"))
-                appRoles.Add("Officer");
-            
-            if (user.DiscordRoles.Contains("ADMIN_ROLE_ID"))
-                appRoles.Add("Admin");
+                await _userRepository.CreateAsync(user);
+            }
+            else
+            {
+                user.DiscordUsername = discordUser.Username;
+                user.DiscordDiscriminator = discordUser.Discriminator;
+                user.DiscordAvatar = discordUser.Avatar;
+                user.DiscordEmail = discordUser.Email;
+                user.AccessToken = tokenResponse.AccessToken;
+                user.RefreshToken = tokenResponse.RefreshToken;
+                user.TokenExpiry = DateTime.UtcNow.AddSeconds(tokenResponse.ExpiresIn);
+                user.DiscordRoles = guildMember.Roles;
+                user.LastLogin = DateTime.UtcNow;
 
-            user.ApplicationRoles = appRoles;
-            await _userRepository.UpdateAsync(user.Id!, user);
+                await _userRepository.UpdateAsync(user.Id!, user);
+            }
+
+            return user;
+        }
+
+        // MapDiscordRolesToApplicationRoles removed - roles are now on characters
+
+        private string GenerateJwtToken(User user, Character? character)
+        {
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"] ?? throw new Exception("JWT Key not configured")));
+            var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id!),
+                new Claim(ClaimTypes.Name, user.DiscordUsername),
+                new Claim("DiscordId", user.DiscordId)
+            };
+
+            // Add character-specific claims if character is selected
+            if (character != null)
+            {
+                claims.Add(new Claim("CharacterId", character.Id!));
+                claims.Add(new Claim("CharacterName", $"{character.CharacterName} {character.CharacterLastName}"));
+                claims.Add(new Claim("Rank", character.Rank ?? "Ciudadano"));
+                
+                if (!string.IsNullOrEmpty(character.BadgeNumber))
+                {
+                    claims.Add(new Claim("BadgeNumber", character.BadgeNumber));
+                }
+                
+                if (!string.IsNullOrEmpty(character.Department))
+                {
+                    claims.Add(new Claim("Department", character.Department));
+                }
+
+                // Add character roles
+                foreach (var role in character.ApplicationRoles)
+                {
+                    claims.Add(new Claim(ClaimTypes.Role, role));
+                }
+            }
+            else
+            {
+                // No character selected, only basic citizen role
+                claims.Add(new Claim(ClaimTypes.Role, "Citizen"));
+            }
+
+            var token = new JwtSecurityToken(
+                issuer: _configuration["Jwt:Issuer"],
+                audience: _configuration["Jwt:Audience"],
+                claims: claims,
+                expires: DateTime.UtcNow.AddMinutes(int.Parse(_configuration["Jwt:ExpiryInMinutes"] ?? "1440")),
+                signingCredentials: credentials
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+        private string GetAvatarUrl(string userId, string? avatarHash)
+        {
+            if (string.IsNullOrEmpty(avatarHash))
+            {
+                return $"https://cdn.discordapp.com/embed/avatars/{int.Parse(userId) % 5}.png";
+            }
+
+            return $"https://cdn.discordapp.com/avatars/{userId}/{avatarHash}.png";
         }
 
         public async Task<LoginResponseDto?> RefreshTokenAsync(string userId)
@@ -242,11 +324,8 @@ namespace LSCSD.Application.Services
                     UserId = user.Id!,
                     DiscordUsername = user.DiscordUsername,
                     DiscordAvatar = user.DiscordAvatar,
-                    ApplicationRoles = user.ApplicationRoles,
+                    ApplicationRoles = new List<string>(),
                     DiscordRoles = user.DiscordRoles,
-                    BadgeNumber = user.BadgeNumber,
-                    Rank = user.Rank,
-                    Department = user.Department,
                     Token = user.AccessToken,
                     TokenExpiry = user.TokenExpiry ?? DateTime.UtcNow
                 };
@@ -289,43 +368,81 @@ namespace LSCSD.Application.Services
 
         public async Task<bool> UpdateUserRolesAsync(string userId, UpdateUserRolesDto dto)
         {
-            var user = await _userRepository.GetByIdAsync(userId);
-            if (user == null)
-                return false;
-
-            user.ApplicationRoles = dto.ApplicationRoles;
-            return await _userRepository.UpdateAsync(userId, user);
+            // This method is no longer valid - roles are now on characters
+            // Keep for backwards compatibility but return false
+            return false;
         }
 
         public async Task<bool> UpdateUserProfileAsync(string userId, UpdateUserProfileDto dto)
         {
-            var user = await _userRepository.GetByIdAsync(userId);
-            if (user == null)
-                return false;
-
-            user.BadgeNumber = dto.BadgeNumber;
-            user.Rank = dto.Rank;
-            user.Department = dto.Department;
-
-            return await _userRepository.UpdateAsync(userId, user);
+            // This method is no longer valid - profile info is now on characters
+            // Keep for backwards compatibility but return false
+            return false;
         }
 
         public async Task<bool> ValidateUserRoleAsync(string userId, string requiredRole)
         {
-            var user = await _userRepository.GetByIdAsync(userId);
-            if (user == null || !user.IsActive)
-                return false;
-
-            return user.HasRole(requiredRole);
+            // Roles are now on characters, not users
+            // This needs character context to validate properly
+            return false;
         }
 
         public async Task<List<string>> GetUserPermissionsAsync(string userId)
         {
-            var user = await _userRepository.GetByIdAsync(userId);
-            if (user == null || !user.IsActive)
-                return new List<string>();
+            // Permissions are now on characters, not users
+            // This needs character context to get permissions properly
+            return new List<string> { "Citizen" };
+        }
 
-            return user.ApplicationRoles;
+        public async Task<LoginResponseDto> SelectCharacterAsync(string userId, string characterId)
+        {
+            var user = await _userRepository.GetByIdAsync(userId);
+            if (user == null)
+                throw new Exception("Usuario no encontrado");
+
+            var character = await _characterRepository.GetByIdAsync(characterId);
+            if (character == null)
+                throw new Exception("Personaje no encontrado");
+
+            // DEBUG: Log raw character data
+            Console.WriteLine($"[DEBUG] Character loaded from MongoDB:");
+            Console.WriteLine($"[DEBUG] - Name: {character.CharacterName} {character.CharacterLastName}");
+            Console.WriteLine($"[DEBUG] - ApplicationRoles type: {character.ApplicationRoles.GetType().FullName}");
+            Console.WriteLine($"[DEBUG] - ApplicationRoles count: {character.ApplicationRoles.Count}");
+            Console.WriteLine($"[DEBUG] - ApplicationRoles content:");
+            for (int i = 0; i < character.ApplicationRoles.Count; i++)
+            {
+                Console.WriteLine($"[DEBUG]   [{i}] = '{character.ApplicationRoles[i]}' (type: {character.ApplicationRoles[i].GetType().FullName})");
+            }
+
+            // Verify the character belongs to this user
+            if (character.DiscordId != user.DiscordId)
+                throw new UnauthorizedAccessException("Este personaje no pertenece al usuario");
+
+            // Update user's selected character
+            user.SelectedCharacterId = characterId;
+            await _userRepository.UpdateAsync(userId, user);
+
+            // Generate new JWT with character info
+            var jwtToken = GenerateJwtToken(user, character);
+
+            // Get all user's characters
+            var characters = await _characterRepository.FindAsync(c => c.DiscordId == user.DiscordId);
+
+            return new LoginResponseDto
+            {
+                UserId = user.Id!,
+                DiscordUsername = user.DiscordUsername,
+                DiscordAvatar = user.DiscordAvatar,
+                ApplicationRoles = character.ApplicationRoles,
+                DiscordRoles = user.DiscordRoles,
+                BadgeNumber = character.BadgeNumber,
+                Rank = character.Rank,
+                Department = character.Department,
+                Token = jwtToken,
+                TokenExpiry = DateTime.UtcNow.AddMinutes(int.Parse(_configuration["Jwt:ExpiryInMinutes"] ?? "1440")),
+                Characters = characters.ToList()
+            };
         }
     }
 }

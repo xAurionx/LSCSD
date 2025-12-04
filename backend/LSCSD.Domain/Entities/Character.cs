@@ -1,7 +1,10 @@
-﻿using MongoDB.Bson.Serialization.Attributes;
+﻿using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+using LSCSD.Domain.Serializers;
 
 namespace LSCSD.Domain.Entities
 {
+    [BsonIgnoreExtraElements]
     public class Character : BaseEntity
     {
         [BsonElement("characterName")]
@@ -39,5 +42,32 @@ namespace LSCSD.Domain.Entities
 
         [BsonElement("licenses")]
         public List<string> Licenses { get; set; } = new List<string>();
+
+        // LSCSD Application Roles for this character
+        [BsonElement("applicationRoles")]
+        [BsonSerializer(typeof(StringListSerializer))]
+        public List<string> ApplicationRoles { get; set; } = new List<string> { "Citizen" };
+
+        // Profile Information for officers
+        [BsonElement("badgeNumber")]
+        public string? BadgeNumber { get; set; }
+
+        [BsonElement("rank")]
+        public string? Rank { get; set; }
+
+        [BsonElement("department")]
+        public string? Department { get; set; }
+
+        // Helper method to check if character has specific role
+        public bool HasRole(string role)
+        {
+            return ApplicationRoles.Contains(role);
+        }
+
+        // Helper method to check if character is officer
+        public bool IsOfficer()
+        {
+            return ApplicationRoles.Any(r => r == "Officer" || r == "Sergeant" || r == "Lieutenant" || r == "Captain" || r == "Admin");
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using MongoDB.Driver;
+using MongoDB.Bson;
 using LSCSD.Domain.Interfaces;
 using LSCSD.Infrastructure.Data;
 using System.Linq.Expressions;
@@ -16,7 +17,7 @@ namespace LSCSD.Infrastructure.Repositories
 
         public async Task<T?> GetByIdAsync(string id)
         {
-            var filter = Builders<T>.Filter.Eq("_id", id);
+            var filter = Builders<T>.Filter.Eq("_id", ObjectId.Parse(id));
             return await _collection.Find(filter).FirstOrDefaultAsync();
         }
 
@@ -38,14 +39,14 @@ namespace LSCSD.Infrastructure.Repositories
 
         public async Task<bool> UpdateAsync(string id, T entity)
         {
-            var filter = Builders<T>.Filter.Eq("_id", id);
+            var filter = Builders<T>.Filter.Eq("_id", ObjectId.Parse(id));
             var result = await _collection.ReplaceOneAsync(filter, entity);
             return result.ModifiedCount > 0;
         }
 
         public async Task<bool> DeleteAsync(string id)
         {
-            var filter = Builders<T>.Filter.Eq("_id", id);
+            var filter = Builders<T>.Filter.Eq("_id", ObjectId.Parse(id));
             var result = await _collection.DeleteOneAsync(filter);
             return result.DeletedCount > 0;
         }

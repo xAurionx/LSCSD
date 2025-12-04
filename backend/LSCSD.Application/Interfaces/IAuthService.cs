@@ -19,6 +19,9 @@ namespace LSCSD.Application.Interfaces
         Task<bool> UpdateUserRolesAsync(string userId, UpdateUserRolesDto dto);
         Task<bool> UpdateUserProfileAsync(string userId, UpdateUserProfileDto dto);
         
+        // Character Selection
+        Task<LoginResponseDto> SelectCharacterAsync(string userId, string characterId);
+        
         // Role Validation
         Task<bool> ValidateUserRoleAsync(string userId, string requiredRole);
         Task<List<string>> GetUserPermissionsAsync(string userId);

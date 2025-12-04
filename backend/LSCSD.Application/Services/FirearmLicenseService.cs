@@ -74,6 +74,12 @@ namespace LSCSD.Application.Services
             return allApplications.Where(a => a.Status.Equals(status, StringComparison.OrdinalIgnoreCase)).ToList();
         }
 
+        public async Task<List<FirearmLicense>> GetApplicationsByCharacterIdAsync(string characterId)
+        {
+            var allApplications = await _licenseRepository.GetAllAsync();
+            return allApplications.Where(a => a.DiscordId == characterId).ToList();
+        }
+
         public async Task<FirearmLicense?> UpdateApplicationStatusAsync(string id, UpdateFirearmLicenseStatusDto dto)
         {
             var application = await _licenseRepository.GetByIdAsync(id);

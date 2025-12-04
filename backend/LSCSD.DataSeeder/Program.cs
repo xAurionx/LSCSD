@@ -40,6 +40,8 @@ class Program
         await database.DropCollectionAsync("ContactMessages");
         await database.DropCollectionAsync("NewsArticles");
         await database.DropCollectionAsync("FirearmLicenses");
+        await database.DropCollectionAsync("DynamicForms");
+        await database.DropCollectionAsync("FormSubmissions");
         Console.WriteLine(" Colecciones limpiadas\n");
 
         // Obtener colecciones
@@ -50,6 +52,7 @@ class Program
         var contactMessagesCollection = database.GetCollection<ContactMessage>("ContactMessages");
         var newsArticlesCollection = database.GetCollection<NewsArticle>("NewsArticles");
         var firearmLicensesCollection = database.GetCollection<FirearmLicense>("FirearmLicenses");
+        var dynamicFormsCollection = database.GetCollection<DynamicForm>("DynamicForms");
 
         // ==================== USUARIOS ====================
         Console.WriteLine(" Creando usuarios...");
@@ -66,10 +69,6 @@ class Program
                 RefreshToken = "mock_refresh_token_1",
                 TokenExpiry = DateTime.UtcNow.AddDays(7),
                 DiscordRoles = new List<string> { "role_officer_id", "role_citizen_id" },
-                ApplicationRoles = new List<string> { "Officer", "Citizen" },
-                BadgeNumber = "LSPD-1024",
-                Rank = "Detective",
-                Department = "Criminal Investigation Division",
                 CreatedAt = DateTime.UtcNow.AddMonths(-6),
                 UpdatedAt = DateTime.UtcNow
             },
@@ -84,10 +83,6 @@ class Program
                 RefreshToken = "mock_refresh_token_2",
                 TokenExpiry = DateTime.UtcNow.AddDays(7),
                 DiscordRoles = new List<string> { "role_sergeant_id", "role_officer_id" },
-                ApplicationRoles = new List<string> { "Sergeant", "Officer" },
-                BadgeNumber = "LSPD-2048",
-                Rank = "Sergeant",
-                Department = "Patrol Division",
                 CreatedAt = DateTime.UtcNow.AddMonths(-8),
                 UpdatedAt = DateTime.UtcNow
             },
@@ -102,7 +97,6 @@ class Program
                 RefreshToken = "mock_refresh_token_3",
                 TokenExpiry = DateTime.UtcNow.AddDays(7),
                 DiscordRoles = new List<string> { "role_citizen_id" },
-                ApplicationRoles = new List<string> { "Citizen" },
                 CreatedAt = DateTime.UtcNow.AddMonths(-3),
                 UpdatedAt = DateTime.UtcNow
             }
@@ -128,6 +122,7 @@ class Program
                 DiscordId = "123456789012345678",
                 Status = "Activo",
                 Licenses = new List<string> { "Conducir" },
+                ApplicationRoles = new List<string> { "Citizen" },
                 CreatedAt = DateTime.UtcNow.AddMonths(-6),
                 UpdatedAt = DateTime.UtcNow
             },
@@ -145,6 +140,7 @@ class Program
                 DiscordId = "123456789012345678",
                 Status = "Activo",
                 Licenses = new List<string> { "Conducir" },
+                ApplicationRoles = new List<string> { "Citizen" },
                 CreatedAt = DateTime.UtcNow.AddMonths(-4),
                 UpdatedAt = DateTime.UtcNow
             },
@@ -162,6 +158,7 @@ class Program
                 DiscordId = "345678901234567890",
                 Status = "Activo",
                 Licenses = new List<string> { "Conducir", "Armas" },
+                ApplicationRoles = new List<string> { "Citizen" },
                 CreatedAt = DateTime.UtcNow.AddMonths(-3),
                 UpdatedAt = DateTime.UtcNow
             }
@@ -555,6 +552,418 @@ class Program
         await firearmLicensesCollection.InsertManyAsync(firearmLicenses);
         Console.WriteLine($" {firearmLicenses.Count} solicitudes de licencias creadas\n");
 
+        // ==================== FORMULARIOS DINÁMICOS ====================
+        Console.WriteLine(" Creando formularios dinámicos...");
+        var dynamicForms = new List<DynamicForm>
+        {
+            new DynamicForm
+            {
+                Title = "Solicitud de Ascenso a Sargento",
+                Description = "Formulario para oficiales interesados en ascender al rango de Sargento",
+                Category = "Recursos Humanos",
+                Fields = new List<FormField>
+                {
+                    new FormField
+                    {
+                        Id = 1,
+                        Type = "text",
+                        Label = "Nombre Completo",
+                        Placeholder = "Ingrese su nombre completo",
+                        Required = true,
+                        Order = 0,
+                        Validation = new FieldValidation
+                        {
+                            MinLength = 3,
+                            MaxLength = 100
+                        }
+                    },
+                    new FormField
+                    {
+                        Id = 2,
+                        Type = "text",
+                        Label = "Número de Placa",
+                        Placeholder = "Ej: LSCSD-1234",
+                        Required = true,
+                        Order = 1,
+                        Validation = new FieldValidation
+                        {
+                            Pattern = "^LSCSD-\\d{4}$"
+                        }
+                    },
+                    new FormField
+                    {
+                        Id = 3,
+                        Type = "select",
+                        Label = "Rango Actual",
+                        Placeholder = "Seleccione su rango actual",
+                        Required = true,
+                        Order = 2,
+                        Options = new List<string> { "Oficial I", "Oficial II", "Oficial III", "Cabo" }
+                    },
+                    new FormField
+                    {
+                        Id = 4,
+                        Type = "number",
+                        Label = "Años de Servicio",
+                        Placeholder = "Años completos en el departamento",
+                        Required = true,
+                        Order = 3,
+                        Validation = new FieldValidation
+                        {
+                            Min = 3,
+                            Max = 40
+                        }
+                    },
+                    new FormField
+                    {
+                        Id = 5,
+                        Type = "textarea",
+                        Label = "Motivo de la Solicitud",
+                        Placeholder = "Explique por qué desea ascender a Sargento",
+                        Required = true,
+                        Order = 4,
+                        Validation = new FieldValidation
+                        {
+                            MinLength = 100,
+                            MaxLength = 1000
+                        }
+                    }
+                },
+                Settings = new FormSettings
+                {
+                    RequireAuth = true,
+                    AllowAnonymous = false,
+                    NotifyOnSubmit = true,
+                    NotificationEmails = new List<string> { "rrhh@lscsd.gov" },
+                    SuccessMessage = "¡Su solicitud de ascenso ha sido recibida! Le notificaremos cuando sea revisada."
+                },
+                Status = "active",
+                SubmissionsCount = 12,
+                CreatedBy = "admin",
+                CreatedAt = DateTime.UtcNow.AddDays(-30),
+                UpdatedAt = DateTime.UtcNow.AddDays(-30)
+            },
+            new DynamicForm
+            {
+                Title = "Inscripción Academia de Policía",
+                Description = "Formulario de inscripción para nuevos reclutas interesados en unirse a LSCSD",
+                Category = "Academia",
+                Fields = new List<FormField>
+                {
+                    new FormField
+                    {
+                        Id = 1,
+                        Type = "text",
+                        Label = "Nombre Completo",
+                        Placeholder = "Nombre y apellido",
+                        Required = true,
+                        Order = 0
+                    },
+                    new FormField
+                    {
+                        Id = 2,
+                        Type = "email",
+                        Label = "Correo Electrónico",
+                        Placeholder = "correo@ejemplo.com",
+                        Required = true,
+                        Order = 1
+                    },
+                    new FormField
+                    {
+                        Id = 3,
+                        Type = "phone",
+                        Label = "Teléfono",
+                        Placeholder = "555-1234",
+                        Required = true,
+                        Order = 2
+                    },
+                    new FormField
+                    {
+                        Id = 4,
+                        Type = "date",
+                        Label = "Fecha de Nacimiento",
+                        Required = true,
+                        Order = 3
+                    },
+                    new FormField
+                    {
+                        Id = 5,
+                        Type = "select",
+                        Label = "Nivel Educativo",
+                        Required = true,
+                        Order = 4,
+                        Options = new List<string> { "Secundaria", "Técnico", "Universidad (En curso)", "Universidad (Completa)", "Posgrado" }
+                    },
+                    new FormField
+                    {
+                        Id = 6,
+                        Type = "radio",
+                        Label = "¿Tiene experiencia militar?",
+                        Required = true,
+                        Order = 5,
+                        Options = new List<string> { "Sí", "No" }
+                    },
+                    new FormField
+                    {
+                        Id = 7,
+                        Type = "checkbox",
+                        Label = "Idiomas que domina",
+                        Required = false,
+                        Order = 6,
+                        Options = new List<string> { "Inglés", "Español", "Francés", "Alemán", "Otro" }
+                    },
+                    new FormField
+                    {
+                        Id = 8,
+                        Type = "textarea",
+                        Label = "¿Por qué quiere ser oficial de policía?",
+                        Placeholder = "Describa su motivación...",
+                        Required = true,
+                        Order = 7,
+                        Validation = new FieldValidation
+                        {
+                            MinLength = 50,
+                            MaxLength = 500
+                        }
+                    }
+                },
+                Settings = new FormSettings
+                {
+                    RequireAuth = false,
+                    AllowAnonymous = true,
+                    NotifyOnSubmit = true,
+                    MaxSubmissions = 0,
+                    NotificationEmails = new List<string> { "academy@lscsd.gov", "recruitment@lscsd.gov" },
+                    SuccessMessage = "¡Gracias por su interés en LSCSD! Revisaremos su solicitud y nos pondremos en contacto pronto."
+                },
+                Status = "active",
+                SubmissionsCount = 45,
+                CreatedBy = "admin",
+                CreatedAt = DateTime.UtcNow.AddDays(-45),
+                UpdatedAt = DateTime.UtcNow.AddDays(-45)
+            },
+            new DynamicForm
+            {
+                Title = "Solicitud de Vacaciones",
+                Description = "Formulario interno para solicitar días de vacaciones",
+                Category = "Recursos Humanos",
+                Fields = new List<FormField>
+                {
+                    new FormField
+                    {
+                        Id = 1,
+                        Type = "text",
+                        Label = "Nombre del Empleado",
+                        Required = true,
+                        Order = 0
+                    },
+                    new FormField
+                    {
+                        Id = 2,
+                        Type = "text",
+                        Label = "Número de Placa/ID",
+                        Required = true,
+                        Order = 1
+                    },
+                    new FormField
+                    {
+                        Id = 3,
+                        Type = "date",
+                        Label = "Fecha de Inicio",
+                        Required = true,
+                        Order = 2
+                    },
+                    new FormField
+                    {
+                        Id = 4,
+                        Type = "date",
+                        Label = "Fecha de Fin",
+                        Required = true,
+                        Order = 3
+                    },
+                    new FormField
+                    {
+                        Id = 5,
+                        Type = "textarea",
+                        Label = "Motivo (Opcional)",
+                        Placeholder = "Puede proporcionar detalles adicionales",
+                        Required = false,
+                        Order = 4
+                    }
+                },
+                Settings = new FormSettings
+                {
+                    RequireAuth = true,
+                    AllowAnonymous = false,
+                    NotifyOnSubmit = true,
+                    NotificationEmails = new List<string> { "rrhh@lscsd.gov" },
+                    SuccessMessage = "Su solicitud de vacaciones ha sido enviada a Recursos Humanos."
+                },
+                Status = "active",
+                SubmissionsCount = 67,
+                CreatedBy = "admin",
+                CreatedAt = DateTime.UtcNow.AddDays(-60),
+                UpdatedAt = DateTime.UtcNow.AddDays(-60)
+            },
+            new DynamicForm
+            {
+                Title = "Evaluación de Desempeño Anual",
+                Description = "Formulario de autoevaluación para revisión anual de desempeño",
+                Category = "Recursos Humanos",
+                Fields = new List<FormField>
+                {
+                    new FormField
+                    {
+                        Id = 1,
+                        Type = "text",
+                        Label = "Nombre del Empleado",
+                        Required = true,
+                        Order = 0
+                    },
+                    new FormField
+                    {
+                        Id = 2,
+                        Type = "select",
+                        Label = "Departamento",
+                        Required = true,
+                        Order = 1,
+                        Options = new List<string> { "Patrulla", "Detectives", "Tráfico", "SWAT", "Administración", "Custodia" }
+                    },
+                    new FormField
+                    {
+                        Id = 3,
+                        Type = "select",
+                        Label = "Calificación de Trabajo en Equipo",
+                        Required = true,
+                        Order = 2,
+                        Options = new List<string> { "Excelente", "Muy Bueno", "Bueno", "Aceptable", "Necesita Mejorar" }
+                    },
+                    new FormField
+                    {
+                        Id = 4,
+                        Type = "select",
+                        Label = "Calificación de Comunicación",
+                        Required = true,
+                        Order = 3,
+                        Options = new List<string> { "Excelente", "Muy Bueno", "Bueno", "Aceptable", "Necesita Mejorar" }
+                    },
+                    new FormField
+                    {
+                        Id = 5,
+                        Type = "textarea",
+                        Label = "Logros del Año",
+                        Placeholder = "Describa sus principales logros este año",
+                        Required = true,
+                        Order = 4
+                    },
+                    new FormField
+                    {
+                        Id = 6,
+                        Type = "textarea",
+                        Label = "Áreas de Mejora",
+                        Placeholder = "Identifique áreas donde puede mejorar",
+                        Required = true,
+                        Order = 5
+                    },
+                    new FormField
+                    {
+                        Id = 7,
+                        Type = "textarea",
+                        Label = "Objetivos para el Próximo Año",
+                        Placeholder = "Establezca objetivos profesionales",
+                        Required = true,
+                        Order = 6
+                    }
+                },
+                Settings = new FormSettings
+                {
+                    RequireAuth = true,
+                    AllowAnonymous = false,
+                    NotifyOnSubmit = true,
+                    NotificationEmails = new List<string> { "rrhh@lscsd.gov", "supervisors@lscsd.gov" },
+                    SuccessMessage = "Su evaluación ha sido enviada. Su supervisor la revisará próximamente.",
+                    CloseDate = new DateTime(2025, 12, 31)
+                },
+                Status = "active",
+                SubmissionsCount = 23,
+                CreatedBy = "admin",
+                CreatedAt = DateTime.UtcNow.AddDays(-20),
+                UpdatedAt = DateTime.UtcNow.AddDays(-20)
+            },
+            new DynamicForm
+            {
+                Title = "Sugerencias de Mejora Operativa",
+                Description = "Comparta sus ideas para mejorar las operaciones del departamento",
+                Category = "Operaciones",
+                Fields = new List<FormField>
+                {
+                    new FormField
+                    {
+                        Id = 1,
+                        Type = "text",
+                        Label = "Título de la Sugerencia",
+                        Required = true,
+                        Order = 0
+                    },
+                    new FormField
+                    {
+                        Id = 2,
+                        Type = "select",
+                        Label = "Categoría",
+                        Required = true,
+                        Order = 1,
+                        Options = new List<string> { "Equipamiento", "Procedimientos", "Tecnología", "Entrenamiento", "Instalaciones", "Comunicaciones", "Otro" }
+                    },
+                    new FormField
+                    {
+                        Id = 3,
+                        Type = "textarea",
+                        Label = "Descripción de la Sugerencia",
+                        Placeholder = "Explique su idea en detalle",
+                        Required = true,
+                        Order = 2,
+                        Validation = new FieldValidation
+                        {
+                            MinLength = 50
+                        }
+                    },
+                    new FormField
+                    {
+                        Id = 4,
+                        Type = "textarea",
+                        Label = "Beneficios Esperados",
+                        Placeholder = "¿Qué mejoras traería esta sugerencia?",
+                        Required = true,
+                        Order = 3
+                    },
+                    new FormField
+                    {
+                        Id = 5,
+                        Type = "radio",
+                        Label = "¿Desea permanecer anónimo?",
+                        Required = true,
+                        Order = 4,
+                        Options = new List<string> { "Sí, mantener anónimo", "No, pueden contactarme" }
+                    }
+                },
+                Settings = new FormSettings
+                {
+                    RequireAuth = false,
+                    AllowAnonymous = true,
+                    NotifyOnSubmit = true,
+                    NotificationEmails = new List<string> { "operations@lscsd.gov" },
+                    SuccessMessage = "¡Gracias por su sugerencia! Todas las ideas son valiosas para nosotros."
+                },
+                Status = "active",
+                SubmissionsCount = 8,
+                CreatedBy = "admin",
+                CreatedAt = DateTime.UtcNow.AddDays(-10),
+                UpdatedAt = DateTime.UtcNow.AddDays(-10)
+            }
+        };
+        await dynamicFormsCollection.InsertManyAsync(dynamicForms);
+        Console.WriteLine($" {dynamicForms.Count} formularios dinámicos creados\n");
+
         // ==================== RESUMEN ====================
         Console.WriteLine("");
         Console.WriteLine(" PRECARGA DE DATOS COMPLETADA");
@@ -563,11 +972,12 @@ class Program
         Console.WriteLine($" Personajes:            {characters.Count}");
         Console.WriteLine($" Reportes:              {reports.Count}");
         Console.WriteLine($" Armas perdidas:        {lostWeapons.Count}");
-        Console.WriteLine($"  Mensajes de contacto: {contactMessages.Count}");
+        Console.WriteLine($" Mensajes de contacto:  {contactMessages.Count}");
         Console.WriteLine($" Artículos de noticias: {newsArticles.Count}");
         Console.WriteLine($" Licencias de armas:    {firearmLicenses.Count}");
+        Console.WriteLine($" Formularios dinámicos: {dynamicForms.Count}");
         Console.WriteLine("");
-        Console.WriteLine($"\n Total de documentos: {users.Count + characters.Count + reports.Count + lostWeapons.Count + contactMessages.Count + newsArticles.Count + firearmLicenses.Count}");
+        Console.WriteLine($"\n Total de documentos: {users.Count + characters.Count + reports.Count + lostWeapons.Count + contactMessages.Count + newsArticles.Count + firearmLicenses.Count + dynamicForms.Count}");
         Console.WriteLine("\n ¡La base de datos está lista para usar!");
     }
 }

@@ -2,6 +2,7 @@
 
 namespace LSCSD.Domain.Entities
 {
+    [BsonIgnoreExtraElements]
     public class User : BaseEntity
     {
         // Discord Authentication
@@ -33,36 +34,18 @@ namespace LSCSD.Domain.Entities
         [BsonElement("discordRoles")]
         public List<string> DiscordRoles { get; set; } = new List<string>();
 
-        // LSCSD Application Roles
-        [BsonElement("applicationRoles")]
-        public List<string> ApplicationRoles { get; set; } = new List<string> { "Citizen" };
+        // Characters owned by this user
+        [BsonElement("characters")]
+        public List<string>? Characters { get; set; }
 
-        // Profile Information
-        [BsonElement("badgeNumber")]
-        public string? BadgeNumber { get; set; }
-
-        [BsonElement("rank")]
-        public string? Rank { get; set; }
-
-        [BsonElement("department")]
-        public string? Department { get; set; }
+        // Currently selected character ID
+        [BsonElement("selectedCharacterId")]
+        public string? SelectedCharacterId { get; set; }
 
         [BsonElement("isActive")]
         public bool IsActive { get; set; } = true;
 
         [BsonElement("lastLogin")]
         public DateTime? LastLogin { get; set; }
-
-        // Helper method to check if user has specific role
-        public bool HasRole(string role)
-        {
-            return ApplicationRoles.Contains(role) || DiscordRoles.Contains(role);
-        }
-
-        // Helper method to check if user is officer
-        public bool IsOfficer()
-        {
-            return ApplicationRoles.Any(r => r == "Officer" || r == "Sergeant" || r == "Lieutenant" || r == "Captain" || r == "Admin");
-        }
     }
 }

@@ -1,3 +1,5 @@
+using LSCSD.Domain.Entities;
+
 namespace LSCSD.Application.DTOs
 {
     // Discord OAuth Response
@@ -49,6 +51,7 @@ namespace LSCSD.Application.DTOs
         public string? Department { get; set; }
         public string Token { get; set; } = string.Empty;
         public DateTime TokenExpiry { get; set; }
+        public List<Character> Characters { get; set; } = new List<Character>();
     }
 
     // Update User Roles DTO

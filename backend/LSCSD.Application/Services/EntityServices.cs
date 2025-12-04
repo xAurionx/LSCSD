@@ -221,4 +221,64 @@ namespace LSCSD.Application.Services
             return await _repository.FindAsync(a => a.Featured && a.Status == "Publicado");
         }
     }
+
+    public class CharacterService : ICharacterService
+    {
+        private readonly IRepository<Character> _repository;
+        private readonly IRepository<User> _userRepository;
+
+        public CharacterService(IRepository<Character> repository, IRepository<User> userRepository)
+        {
+            _repository = repository;
+            _userRepository = userRepository;
+        }
+
+        public async Task<Character> CreateCharacterAsync(CreateCharacterDto dto, string userId, string discordId)
+        {
+            var character = new Character
+            {
+                CharacterName = dto.FirstName,
+                CharacterLastName = dto.LastName,
+                DateOfBirth = dto.DateOfBirth,
+                Address = dto.Address,
+                PhoneNumber = dto.Phone,
+                Occupation = dto.Occupation,
+                Gender = dto.Gender ?? "No especificado",
+                Backstory = dto.Backstory,
+                PlayerName = userId,
+                DiscordId = discordId,
+                Status = "Activo",
+                Licenses = new List<string>(),
+                ApplicationRoles = new List<string> { "Citizen" } // Initialize with Citizen role
+            };
+
+            var createdCharacter = await _repository.CreateAsync(character);
+
+            // Agregar el personaje al usuario
+            var user = await _userRepository.GetByIdAsync(userId);
+            if (user != null)
+            {
+                user.Characters ??= new List<string>();
+                user.Characters.Add(createdCharacter.Id!);
+                await _userRepository.UpdateAsync(userId, user);
+            }
+
+            return createdCharacter;
+        }
+
+        public async Task<Character?> GetCharacterByIdAsync(string id)
+        {
+            return await _repository.GetByIdAsync(id);
+        }
+
+        public async Task<IEnumerable<Character>> GetCharactersByUserIdAsync(string userId)
+        {
+            return await _repository.FindAsync(c => c.PlayerName == userId);
+        }
+
+        public async Task<IEnumerable<Character>> GetAllCharactersAsync()
+        {
+            return await _repository.GetAllAsync();
+        }
+    }
 }

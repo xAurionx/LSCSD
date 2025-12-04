@@ -1,41 +1,12 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import '../../styles/intranet/FormBuilderSection.css'
+import { dynamicFormsAPI } from '../../services/api'
 
 function FormBuilderSection() {
   const [view, setView] = useState('list') // 'list', 'create', 'edit', 'preview'
-  const [forms, setForms] = useState([
-    {
-      id: 1,
-      title: 'Solicitud de Ascenso a Sargento',
-      description: 'Formulario para oficiales interesados en ascender a Sargento',
-      fields: 5,
-      submissions: 12,
-      status: 'active',
-      createdDate: '2025-11-15',
-      category: 'Recursos Humanos'
-    },
-    {
-      id: 2,
-      title: 'Inscripción Academia de Policía',
-      description: 'Formulario de inscripción para nuevos reclutas',
-      fields: 8,
-      submissions: 45,
-      status: 'active',
-      createdDate: '2025-11-10',
-      category: 'Academia'
-    },
-    {
-      id: 3,
-      title: 'Solicitud de Vacaciones',
-      description: 'Formulario interno para solicitar días de vacaciones',
-      fields: 4,
-      submissions: 67,
-      status: 'active',
-      createdDate: '2025-11-05',
-      category: 'Recursos Humanos'
-    }
-  ])
-
+  const [forms, setForms] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [currentForm, setCurrentForm] = useState({
     title: '',
     description: '',
@@ -50,6 +21,25 @@ function FormBuilderSection() {
   })
 
   const [editingField, setEditingField] = useState(null)
+
+  // Cargar formularios al montar el componente
+  useEffect(() => {
+    loadForms()
+  }, [])
+
+  const loadForms = async () => {
+    try {
+      setLoading(true)
+      const data = await dynamicFormsAPI.getAll()
+      setForms(data)
+      setError(null)
+    } catch (err) {
+      console.error('Error loading forms:', err)
+      setError('Error al cargar los formularios')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const fieldTypes = [
     { value: 'text', label: 'Texto Corto', icon: 'fa-font' },
@@ -111,58 +101,113 @@ function FormBuilderSection() {
       ...currentForm,
       fields: currentForm.fields.filter(field => field.id !== fieldId)
     })
-    setEditingField(null)
   }
 
-  const handleMoveField = (fieldId, direction) => {
-    const index = currentForm.fields.findIndex(f => f.id === fieldId)
-    if (
-      (direction === 'up' && index === 0) ||
-      (direction === 'down' && index === currentForm.fields.length - 1)
-    ) {
+  const handleSaveForm = async () => {
+    try {
+      setLoading(true)
+      const formData = {
+        title: currentForm.title,
+        description: currentForm.description,
+        category: currentForm.category,
+        fields: currentForm.fields.map((field, index) => ({
+          id: field.id,
+          type: field.type,
+          label: field.label,
+          placeholder: field.placeholder,
+          required: field.required,
+          options: field.options,
+          validation: field.validation
+        })),
+        settings: currentForm.settings
+      }
+
+      const savedForm = await dynamicFormsAPI.create(formData)
+      await loadForms()
+      setView('list')
+      setError(null)
+    } catch (err) {
+      console.error('Error saving form:', err)
+      setError('Error al guardar el formulario')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleDeleteForm = async (id) => {
+    if (!window.confirm('¿Estás seguro de que deseas eliminar este formulario?')) {
       return
     }
 
-    const newFields = [...currentForm.fields]
-    const newIndex = direction === 'up' ? index - 1 : index + 1
-    ;[newFields[index], newFields[newIndex]] = [newFields[newIndex], newFields[index]]
-    
-    setCurrentForm({ ...currentForm, fields: newFields })
+    try {
+      setLoading(true)
+      await dynamicFormsAPI.delete(id)
+      await loadForms()
+      setError(null)
+    } catch (err) {
+      console.error('Error deleting form:', err)
+      setError('Error al eliminar el formulario')
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const handleSaveForm = () => {
-    const newForm = {
-      id: Date.now(),
-      ...currentForm,
-      fields: currentForm.fields.length,
-      submissions: 0,
-      status: 'active',
-      createdDate: new Date().toISOString().split('T')[0]
+  const handleChangeStatus = async (id, newStatus) => {
+    try {
+      setLoading(true)
+      await dynamicFormsAPI.changeStatus(id, newStatus)
+      await loadForms()
+      setError(null)
+    } catch (err) {
+      console.error('Error changing status:', err)
+      setError('Error al cambiar el estado')
+    } finally {
+      setLoading(false)
     }
-    setForms([...forms, newForm])
-    setView('list')
-    console.log('Formulario guardado:', currentForm)
+  }
+
+  const handleFieldReorder = (index, direction) => {
+    const newFields = [...currentForm.fields];
+    const newIndex = direction === 'up' ? index - 1 : index + 1;
+    [newFields[index], newFields[newIndex]] = [newFields[newIndex], newFields[index]];
+    
+    setCurrentForm({ ...currentForm, fields: newFields });
   }
 
   const handleAddOption = (fieldId) => {
-    const field = currentForm.fields.find(f => f.id === fieldId)
-    handleUpdateField(fieldId, {
-      options: [...field.options, '']
-    })
+    const field = currentForm.fields.find(f => f.id === fieldId);
+    if (field) {
+      handleUpdateField(fieldId, { 
+        options: [...field.options, ''] 
+      });
+    }
   }
 
   const handleUpdateOption = (fieldId, optionIndex, value) => {
-    const field = currentForm.fields.find(f => f.id === fieldId)
-    const newOptions = [...field.options]
-    newOptions[optionIndex] = value
-    handleUpdateField(fieldId, { options: newOptions })
+    const field = currentForm.fields.find(f => f.id === fieldId);
+    if (field) {
+      const newOptions = [...field.options];
+      newOptions[optionIndex] = value;
+      handleUpdateField(fieldId, { options: newOptions });
+    }
   }
 
   const handleDeleteOption = (fieldId, optionIndex) => {
-    const field = currentForm.fields.find(f => f.id === fieldId)
-    handleUpdateField(fieldId, {
-      options: field.options.filter((_, i) => i !== optionIndex)
-    })
+    const field = currentForm.fields.find(f => f.id === fieldId);
+    if (field && field.options.length > 1) {
+      const newOptions = field.options.filter((_, index) => index !== optionIndex);
+      handleUpdateField(fieldId, { options: newOptions });
+    }
+  }
+
+  const handleMoveField = (fieldId, direction) => {
+    const index = currentForm.fields.findIndex(f => f.id === fieldId);
+    if (
+      (direction === 'up' && index > 0) ||
+      (direction === 'down' && index < currentForm.fields.length - 1)
+    ) {
+      handleFieldReorder(index, direction);
+    }
   }
 
   const renderFieldPreview = (field) => {
@@ -170,39 +215,38 @@ function FormBuilderSection() {
       case 'text':
       case 'email':
       case 'phone':
-      case 'number':
         return <input type={field.type} placeholder={field.placeholder} disabled />
       case 'textarea':
-        return <textarea placeholder={field.placeholder} rows="4" disabled />
+        return <textarea placeholder={field.placeholder} disabled />
+      case 'number':
+        return <input type="number" placeholder={field.placeholder} disabled />
       case 'date':
         return <input type="date" disabled />
       case 'select':
         return (
           <select disabled>
-            <option>Seleccionar...</option>
-            {field.options.map((opt, i) => (
-              <option key={i}>{opt || `Opción ${i + 1}`}</option>
+            <option>{field.placeholder || 'Seleccione una opción'}</option>
+            {field.options.map((opt, idx) => (
+              <option key={idx}>{opt}</option>
             ))}
           </select>
         )
       case 'radio':
         return (
-          <div className="radio-group">
-            {field.options.map((opt, i) => (
-              <label key={i}>
-                <input type="radio" name={`field-${field.id}`} disabled />
-                <span>{opt || `Opción ${i + 1}`}</span>
+          <div>
+            {field.options.map((opt, idx) => (
+              <label key={idx} style={{ display: 'block', marginBottom: '5px' }}>
+                <input type="radio" name={field.id} disabled /> {opt}
               </label>
             ))}
           </div>
         )
       case 'checkbox':
         return (
-          <div className="checkbox-group">
-            {field.options.map((opt, i) => (
-              <label key={i}>
-                <input type="checkbox" disabled />
-                <span>{opt || `Opción ${i + 1}`}</span>
+          <div>
+            {field.options.map((opt, idx) => (
+              <label key={idx} style={{ display: 'block', marginBottom: '5px' }}>
+                <input type="checkbox" disabled /> {opt}
               </label>
             ))}
           </div>
@@ -227,50 +271,75 @@ function FormBuilderSection() {
           </button>
         </div>
 
-        <div className="forms-grid">
-          {forms.map((form) => (
-            <div key={form.id} className="form-card">
-              <div className="form-card-header">
-                <div className="form-category">{form.category}</div>
-                <div className={`form-status ${form.status}`}>
-                  {form.status === 'active' ? 'Activo' : 'Inactivo'}
+        {error && (
+          <div className="error-message">
+            <i className="fas fa-exclamation-circle"></i>
+            <span>{error}</span>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="loading-spinner">
+            <i className="fas fa-spinner fa-spin"></i>
+            <p>Cargando formularios...</p>
+          </div>
+        ) : (
+          <div className="forms-grid">
+            {forms.length === 0 ? (
+              <div className="no-forms">
+                <i className="fas fa-clipboard-list"></i>
+                <p>No hay formularios creados</p>
+                <button className="btn-create-form" onClick={handleCreateNew}>
+                  Crear el primer formulario
+                </button>
+              </div>
+            ) : (
+              forms.map((form) => (
+                <div key={form.id} className="form-card">
+                  <div className="form-card-header">
+                    <div className="form-category">{form.category}</div>
+                    <div className={`form-status ${form.status}`}>
+                      {form.status === 'active' ? 'Activo' : form.status === 'inactive' ? 'Inactivo' : 'Archivado'}
+                    </div>
+                  </div>
+                  <div className="form-card-body">
+                    <h3>{form.title}</h3>
+                    <p>{form.description}</p>
+                    <div className="form-stats">
+                      <div className="stat">
+                        <i className="fas fa-list"></i>
+                        <span>{form.fieldsCount || form.fields?.length || 0} campos</span>
+                      </div>
+                      <div className="stat">
+                        <i className="fas fa-paper-plane"></i>
+                        <span>{form.submissionsCount || 0} respuestas</span>
+                      </div>
+                      <div className="stat">
+                        <i className="fas fa-calendar"></i>
+                        <span>{new Date(form.createdAt).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="form-card-actions">
+                    <button className="btn-action" title="Ver respuestas">
+                      <i className="fas fa-inbox"></i> Respuestas
+                    </button>
+                    <button className="btn-action" title="Vista previa">
+                      <i className="fas fa-eye"></i> Vista
+                    </button>
+                    <button 
+                      className="btn-action danger" 
+                      title="Eliminar"
+                      onClick={() => handleDeleteForm(form.id)}
+                    >
+                      <i className="fas fa-trash"></i>
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <div className="form-card-body">
-                <h3>{form.title}</h3>
-                <p>{form.description}</p>
-                <div className="form-stats">
-                  <div className="stat">
-                    <i className="fas fa-list"></i>
-                    <span>{form.fields} campos</span>
-                  </div>
-                  <div className="stat">
-                    <i className="fas fa-paper-plane"></i>
-                    <span>{form.submissions} respuestas</span>
-                  </div>
-                  <div className="stat">
-                    <i className="fas fa-calendar"></i>
-                    <span>{form.createdDate}</span>
-                  </div>
-                </div>
-              </div>
-              <div className="form-card-actions">
-                <button className="btn-action" title="Ver respuestas">
-                  <i className="fas fa-inbox"></i> Respuestas
-                </button>
-                <button className="btn-action" title="Editar">
-                  <i className="fas fa-edit"></i> Editar
-                </button>
-                <button className="btn-action" title="Vista previa">
-                  <i className="fas fa-eye"></i> Vista
-                </button>
-                <button className="btn-action danger" title="Eliminar">
-                  <i className="fas fa-trash"></i>
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+              ))
+            )}
+          </div>
+        )}
       </div>
     )
   }

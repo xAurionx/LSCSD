@@ -21,7 +21,10 @@ import ReportsPage from './components/pages/servicesPages/ReportsPage'
 import FAQPage from './components/pages/servicesPages/FAQPage'
 import CommunityPage from './components/pages/servicesPages/CommunityPage'
 import CreateCharacterPage from './components/pages/CreateCharacterPage'
+import MyApplications from './components/pages/MyApplications'
 import IntranetLayout from './components/intranet/IntranetLayout'
+import DiscordLogin from './components/auth/DiscordLogin'
+import ProtectedRoute from './components/auth/ProtectedRoute'
 import './styles/App.css'
 
 function HomePage() {
@@ -56,6 +59,8 @@ function App() {
       {!isIntranet && <Header isScrolled={isScrolled} />}
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<DiscordLogin />} />
+        <Route path="/auth/callback" element={<DiscordLogin />} />
         <Route path="/services" element={<ServicesDetail />} />
         <Route path="/stations" element={<StationsPage />} />
         <Route path="/join" element={<JoinPage />} />
@@ -69,7 +74,12 @@ function App() {
         <Route path="/faq" element={<FAQPage />} />
         <Route path="/community" element={<CommunityPage />} />
         <Route path="/create-character" element={<CreateCharacterPage />} />
-        <Route path="/intranet" element={<IntranetLayout />} />
+        <Route path="/my-applications" element={<MyApplications />} />
+        <Route path="/intranet" element={
+          <ProtectedRoute requireOfficer={true}>
+            <IntranetLayout />
+          </ProtectedRoute>
+        } />
       </Routes>
       {!isIntranet && <Footer />}
     </div>

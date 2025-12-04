@@ -34,4 +34,12 @@ namespace LSCSD.Application.Interfaces
         Task<IEnumerable<NewsArticle>> GetPublishedArticlesAsync();
         Task<IEnumerable<NewsArticle>> GetFeaturedArticlesAsync();
     }
+
+    public interface ICharacterService
+    {
+        Task<Character> CreateCharacterAsync(CreateCharacterDto dto, string userId, string discordId);
+        Task<Character?> GetCharacterByIdAsync(string id);
+        Task<IEnumerable<Character>> GetCharactersByUserIdAsync(string userId);
+        Task<IEnumerable<Character>> GetAllCharactersAsync();
+    }
 }

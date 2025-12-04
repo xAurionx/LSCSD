@@ -62,3 +62,8 @@ backend/.env
 backend/.env.local
 backend/.env.development
 backend/.env.production
+FORMULARIOS_FRONTEND_INTEGRATION.md
+backend/DYNAMIC_FORMS_API.md
+.gitignore
+discord-bot/.env.example
+.gitignore

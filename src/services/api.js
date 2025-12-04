@@ -9,6 +9,38 @@ const apiClient = axios.create({
   }
 })
 
+// Interceptor para agregar el token JWT a todas las peticiones
+apiClient.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('authToken')
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+  },
+  (error) => {
+    return Promise.reject(error)
+  }
+)
+
+// Interceptor para manejar errores de autenticación
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      // Token expirado o inválido, limpiar localStorage y redirigir a login
+      localStorage.removeItem('authToken')
+      localStorage.removeItem('userId')
+      localStorage.removeItem('discordUsername')
+      localStorage.removeItem('discordAvatar')
+      localStorage.removeItem('applicationRoles')
+      localStorage.removeItem('characters')
+      window.location.href = '/login'
+    }
+    return Promise.reject(error)
+  }
+)
+
 // Services API
 export const servicesAPI = {
   getAll: async () => {
@@ -345,6 +377,152 @@ export const socialMediaAPI = {
   getAll: async (limit = 20) => {
     const response = await apiClient.get('/social', { params: { limit } })
     return response.data
+  }
+}
+
+// Dynamic Forms API
+export const dynamicFormsAPI = {
+  // Forms Management
+  getAll: async (query = {}) => {
+    try {
+      const response = await apiClient.get('/dynamicforms', { params: query })
+      return response.data
+    } catch (error) {
+      console.error('Error fetching forms:', error)
+      throw error
+    }
+  },
+
+  getById: async (id) => {
+    try {
+      const response = await apiClient.get(`/dynamicforms/${id}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching form:', error)
+      throw error
+    }
+  },
+
+  create: async (formData) => {
+    try {
+      const response = await apiClient.post('/dynamicforms', formData)
+      return response.data
+    } catch (error) {
+      console.error('Error creating form:', error)
+      throw error
+    }
+  },
+
+  update: async (id, formData) => {
+    try {
+      const response = await apiClient.put(`/dynamicforms/${id}`, formData)
+      return response.data
+    } catch (error) {
+      console.error('Error updating form:', error)
+      throw error
+    }
+  },
+
+  delete: async (id) => {
+    try {
+      const response = await apiClient.delete(`/dynamicforms/${id}`)
+      return response.data
+    } catch (error) {
+      console.error('Error deleting form:', error)
+      throw error
+    }
+  },
+
+  changeStatus: async (id, status) => {
+    try {
+      const response = await apiClient.patch(`/dynamicforms/${id}/status`, { status })
+      return response.data
+    } catch (error) {
+      console.error('Error changing form status:', error)
+      throw error
+    }
+  },
+
+  // Submissions Management
+  submit: async (submissionData) => {
+    try {
+      const response = await apiClient.post('/dynamicforms/submit', submissionData)
+      return response.data
+    } catch (error) {
+      console.error('Error submitting form:', error)
+      throw error
+    }
+  },
+
+  getSubmissions: async (formId, query = {}) => {
+    try {
+      const response = await apiClient.get(`/dynamicforms/${formId}/submissions`, { params: query })
+      return response.data
+    } catch (error) {
+      console.error('Error fetching submissions:', error)
+      throw error
+    }
+  },
+
+  getAllSubmissions: async (query = {}) => {
+    try {
+      const response = await apiClient.get('/dynamicforms/submissions', { params: query })
+      return response.data
+    } catch (error) {
+      console.error('Error fetching all submissions:', error)
+      throw error
+    }
+  },
+
+  getSubmissionById: async (id) => {
+    try {
+      const response = await apiClient.get(`/dynamicforms/submissions/${id}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching submission:', error)
+      throw error
+    }
+  },
+
+  reviewSubmission: async (id, reviewData) => {
+    try {
+      const response = await apiClient.patch(`/dynamicforms/submissions/${id}/review`, reviewData)
+      return response.data
+    } catch (error) {
+      console.error('Error reviewing submission:', error)
+      throw error
+    }
+  },
+
+  deleteSubmission: async (id) => {
+    try {
+      const response = await apiClient.delete(`/dynamicforms/submissions/${id}`)
+      return response.data
+    } catch (error) {
+      console.error('Error deleting submission:', error)
+      throw error
+    }
+  },
+
+  // Statistics
+  getFormStatistics: async (formId) => {
+    try {
+      const response = await apiClient.get(`/dynamicforms/${formId}/statistics`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching form statistics:', error)
+      throw error
+    }
+  },
+
+  getDashboardStatistics: async () => {
+    try {
+      const response = await apiClient.get('/dynamicforms/dashboard/statistics')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching dashboard statistics:', error)
+      throw error
+    }
   }
 }
 

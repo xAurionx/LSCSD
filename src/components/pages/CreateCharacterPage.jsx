@@ -1,19 +1,26 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext'
+import api from '../../services/api'
 import '../../styles/pages/CreateCharacterPage.css'
 
 function CreateCharacterPage() {
   const navigate = useNavigate()
+  const { user, checkAuth } = useAuth()
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     dateOfBirth: '',
     address: '',
     phone: '',
-    occupation: ''
+    occupation: '',
+    gender: '',
+    backstory: ''
   })
 
   const [submitted, setSubmitted] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
@@ -23,23 +30,39 @@ function CreateCharacterPage() {
     })
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    console.log('Personaje creado:', formData)
-    setSubmitted(true)
-    
-    // Resetear después de 3 segundos
-    setTimeout(() => {
-      setFormData({
-        firstName: '',
-        lastName: '',
-        dateOfBirth: '',
-        address: '',
-        phone: '',
-        occupation: ''
+    setLoading(true)
+    setError(null)
+
+    try {
+      const response = await api.post('/characters', {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        dateOfBirth: new Date(formData.dateOfBirth).toISOString(),
+        address: formData.address,
+        phone: formData.phone,
+        occupation: formData.occupation,
+        gender: formData.gender || 'No especificado',
+        backstory: formData.backstory || null
       })
-      setSubmitted(false)
-    }, 3000)
+
+      console.log('Personaje creado:', response.data)
+      
+      // Actualizar el contexto de autenticación para reflejar el nuevo personaje
+      await checkAuth()
+      
+      setSubmitted(true)
+      
+      // Redirigir a la página principal después de 2 segundos
+      setTimeout(() => {
+        navigate('/')
+      }, 2000)
+    } catch (err) {
+      console.error('Error al crear personaje:', err)
+      setError(err.response?.data?.message || 'Error al crear el personaje. Inténtalo de nuevo.')
+      setLoading(false)
+    }
   }
 
   return (
@@ -54,7 +77,14 @@ function CreateCharacterPage() {
           {submitted && (
             <div className="success-message">
               <i className="fas fa-check-circle"></i>
-              <p>¡Personaje creado exitosamente!</p>
+              <p>¡Personaje creado exitosamente! Redirigiendo...</p>
+            </div>
+          )}
+
+          {error && (
+            <div className="error-message">
+              <i className="fas fa-exclamation-circle"></i>
+              <p>{error}</p>
             </div>
           )}
 
@@ -154,6 +184,40 @@ function CreateCharacterPage() {
                   required
                 />
               </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="gender">
+                    <i className="fas fa-venus-mars"></i> Género
+                  </label>
+                  <select
+                    id="gender"
+                    name="gender"
+                    value={formData.gender}
+                    onChange={handleInputChange}
+                  >
+                    <option value="">Seleccionar...</option>
+                    <option value="Masculino">Masculino</option>
+                    <option value="Femenino">Femenino</option>
+                    <option value="Otro">Otro</option>
+                    <option value="Prefiero no decir">Prefiero no decir</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="backstory">
+                  <i className="fas fa-book"></i> Historia del Personaje (Opcional)
+                </label>
+                <textarea
+                  id="backstory"
+                  name="backstory"
+                  value={formData.backstory}
+                  onChange={handleInputChange}
+                  placeholder="Cuéntanos sobre la historia de tu personaje..."
+                  rows="4"
+                />
+              </div>
             </div>
 
             <div className="form-info">
@@ -165,11 +229,20 @@ function CreateCharacterPage() {
                 type="button" 
                 className="btn-cancel" 
                 onClick={() => navigate('/')}
+                disabled={loading}
               >
                 <i className="fas fa-times"></i> Cancelar
               </button>
-              <button type="submit" className="btn-submit">
-                <i className="fas fa-check"></i> Crear Personaje
+              <button type="submit" className="btn-submit" disabled={loading}>
+                {loading ? (
+                  <>
+                    <i className="fas fa-spinner fa-spin"></i> Creando...
+                  </>
+                ) : (
+                  <>
+                    <i className="fas fa-check"></i> Crear Personaje
+                  </>
+                )}
               </button>
             </div>
           </form>

@@ -60,6 +60,20 @@ namespace LSCSD.API.Controllers
             return Ok(applications);
         }
 
+        [HttpGet("my-applications/{characterId}")]
+        public async Task<IActionResult> GetMyApplications(string characterId)
+        {
+            try
+            {
+                var applications = await _licenseService.GetApplicationsByCharacterIdAsync(characterId);
+                return Ok(applications);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
         [HttpPut("{id}/status")]
         public async Task<IActionResult> UpdateApplicationStatus(string id, [FromBody] UpdateFirearmLicenseStatusDto dto)
         {
