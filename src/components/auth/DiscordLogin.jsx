@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
@@ -10,6 +10,10 @@ const DiscordLogin = () => {
   const { login, isAuthenticated } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  
+  // Prevenir múltiples llamadas con el mismo código
+  const processingCode = useRef(null);
+  const hasProcessed = useRef(false);
 
   useEffect(() => {
     // Si ya está autenticado, redirigir
@@ -21,16 +25,24 @@ const DiscordLogin = () => {
     // Manejar el callback de Discord
     const code = searchParams.get('code');
     
-    if (code) {
+    if (code && !hasProcessed.current && processingCode.current !== code) {
+      processingCode.current = code;
       handleDiscordCallback(code);
     }
   }, [searchParams, isAuthenticated, navigate]);
 
   const handleDiscordCallback = async (code) => {
+    if (hasProcessed.current) {
+      console.log('[DEBUG] Código ya procesado, ignorando llamada duplicada');
+      return;
+    }
+    
     setLoading(true);
     setError(null);
+    hasProcessed.current = true;
 
     try {
+      console.log('[DEBUG] Enviando código a backend...');
       const response = await api.post('/auth/discord/callback', {
         code: code,
         redirectUri: window.location.origin + '/auth/callback'
@@ -54,6 +66,7 @@ const DiscordLogin = () => {
     } catch (err) {
       console.error('Error en autenticación:', err);
       setError(err.response?.data?.message || 'Error al iniciar sesión con Discord');
+      hasProcessed.current = false; // Permitir reintentar en caso de error
       setLoading(false);
     }
   };

@@ -92,6 +92,10 @@ namespace LSCSD.Application.Services
             // Usar el redirectUri proporcionado o el configurado por defecto
             var actualRedirectUri = string.IsNullOrEmpty(redirectUri) ? _discordRedirectUri : redirectUri;
             
+            Console.WriteLine($"[DEBUG] Intercambiando código de Discord");
+            Console.WriteLine($"[DEBUG] Redirect URI: {actualRedirectUri}");
+            Console.WriteLine($"[DEBUG] Código (primeros 10 chars): {code?.Substring(0, Math.Min(10, code?.Length ?? 0))}...");
+            
             var requestData = new Dictionary<string, string>
             {
                 { "client_id", _discordClientId },
@@ -106,6 +110,9 @@ namespace LSCSD.Application.Services
             if (!response.IsSuccessStatusCode)
             {
                 var error = await response.Content.ReadAsStringAsync();
+                Console.WriteLine($"[ERROR] Discord token exchange failed:");
+                Console.WriteLine($"[ERROR] Status: {response.StatusCode}");
+                Console.WriteLine($"[ERROR] Response: {error}");
                 throw new HttpRequestException($"Error al intercambiar código: {error}");
             }
 

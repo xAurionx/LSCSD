@@ -20,12 +20,49 @@ namespace LSCSD.API.Controllers
         {
             try
             {
+                // Validaciones adicionales
+                if (string.IsNullOrWhiteSpace(dto.UserId) || string.IsNullOrWhiteSpace(dto.CharacterId))
+                {
+                    return BadRequest(new { message = "Usuario y personaje son requeridos. Asegúrate de estar autenticado y tener un personaje seleccionado." });
+                }
+
+                if (string.IsNullOrWhiteSpace(dto.Reason) || string.IsNullOrWhiteSpace(dto.CurrentOccupation))
+                {
+                    return BadRequest(new { message = "Debe completar todos los campos IC (razón y ocupación)." });
+                }
+
+                if (dto.PersonalReferences == null || dto.PersonalReferences.Count < 2)
+                {
+                    return BadRequest(new { message = "Se requieren al menos 2 referencias personales." });
+                }
+
+                if (string.IsNullOrWhiteSpace(dto.HasIllegalFactionLinks))
+                {
+                    return BadRequest(new { message = "Debe responder si tiene vínculos con facciones ilegales." });
+                }
+
                 var application = await _licenseService.CreateApplicationAsync(dto);
-                return CreatedAtAction(nameof(GetApplication), new { id = application.Id }, application);
+                
+                return Ok(new 
+                { 
+                    success = true,
+                    message = "Solicitud de licencia creada exitosamente",
+                    data = new 
+                    {
+                        id = application.Id,
+                        applicationNumber = application.ApplicationNumber,
+                        status = application.Status,
+                        createdAt = application.CreatedAt
+                    }
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
             }
             catch (Exception ex)
             {
-                return BadRequest(new { message = ex.Message });
+                return StatusCode(500, new { success = false, message = "Error al crear la solicitud: " + ex.Message });
             }
         }
 

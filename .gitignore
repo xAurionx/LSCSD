@@ -67,3 +67,8 @@ backend/DYNAMIC_FORMS_API.md
 .gitignore
 discord-bot/.env.example
 .gitignore
+BACKEND_IMPLEMENTATION_SUMMARY.md
+.gitignore
+FIREARMS_FORM_UPDATE.md
+DISCORD_OAUTH_DEBUG.md
+PERFORMANCE_GUIDE.md

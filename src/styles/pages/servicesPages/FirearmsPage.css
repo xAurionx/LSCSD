@@ -527,3 +527,203 @@
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(53, 73, 32, 0.3);
 }
+
+/* Nuevos estilos para el formulario rediseñado */
+
+/* Información del solicitante (solo lectura) */
+.applicant-info {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-left: 4px solid #354920;
+}
+
+.info-display {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.info-display .info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 6px;
+}
+
+.info-display .info-item label {
+  font-weight: 600;
+  color: #666;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-display .info-item span {
+  font-size: 1rem;
+  color: #333;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.license-badge {
+  display: inline-block;
+  background: #354920;
+  color: #FFD700;
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem !important;
+}
+
+/* Secciones IC y OOC */
+.ic-section {
+  background: linear-gradient(135deg, #fff8dc 0%, #fffacd 100%);
+  border-left: 4px solid #4a6b2c;
+}
+
+.ooc-section {
+  background: linear-gradient(135deg, #e6f7ff 0%, #d9f0ff 100%);
+  border-left: 4px solid #1890ff;
+}
+
+.ic-section h3::before {
+  content: "🎭 ";
+}
+
+.ooc-section h3::before {
+  content: "👤 ";
+}
+
+/* Referencias personales */
+.reference-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.reference-row input {
+  padding: 12px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.reference-row input:focus {
+  outline: none;
+  border-color: #354920;
+  box-shadow: 0 0 0 3px rgba(53, 73, 32, 0.1);
+}
+
+.btn-remove-reference {
+  padding: 10px 15px;
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-remove-reference:hover {
+  background: #c82333;
+  transform: scale(1.05);
+}
+
+.btn-add-reference {
+  margin-top: 10px;
+  padding: 12px 24px;
+  background: #354920;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  width: fit-content;
+}
+
+.btn-add-reference:hover {
+  background: #4a6b2c;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(53, 73, 32, 0.3);
+}
+
+/* Radio buttons */
+.radio-group {
+  margin-top: 15px;
+}
+
+.radio-options {
+  display: flex;
+  gap: 30px;
+  margin-top: 10px;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 25px;
+  background: white;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.radio-option:hover {
+  border-color: #354920;
+  background: #f8f9fa;
+}
+
+.radio-option input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #354920;
+}
+
+.radio-option input[type="radio"]:checked + span {
+  font-weight: 700;
+  color: #354920;
+}
+
+.radio-option span {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+/* Small text */
+.form-group small {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.9rem;
+  color: #666;
+  font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .reference-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .btn-remove-reference {
+    width: 100%;
+  }
+  
+  .radio-options {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .info-display {
+    grid-template-columns: 1fr;
+  }
+}
+

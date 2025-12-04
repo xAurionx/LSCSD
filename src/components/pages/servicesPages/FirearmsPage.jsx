@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../../../contexts/AuthContext'
+import api from '../../../services/api'
 import '../../../styles/pages/servicesPages/FirearmsPage.css'
 
 const licenses = [
@@ -101,22 +103,24 @@ const licenses = [
 function FirearmsPage() {
   const navigate = useNavigate()
   const { licenseId } = useParams()
+  const { user, selectedCharacter, isAuthenticated } = useAuth()
   const [selectedLicense, setSelectedLicense] = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({
     licenseType: '',
-    firstName: '',
-    lastName: '',
-    dateOfBirth: '',
-    address: '',
-    city: '',
-    zipCode: '',
-    phone: '',
-    email: '',
-    hasCurrentLicense: false,
-    currentLicenseNumber: '',
-    hasCriminalRecord: false,
-    criminalRecordDetails: ''
+    // Campos IC (In Character)
+    reason: '',
+    currentOccupation: '',
+    personalReferences: [
+      { name: '', phone: '' },
+      { name: '', phone: '' }
+    ],
+    passportPhotoUrl: '',
+    paymentProofUrl: '',
+    // Campos OOC (Out of Character)
+    statsScreenshotUrl: '',
+    sanctionsScreenshotUrl: '',
+    hasIllegalFactionLinks: ''
   })
 
   // Cargar licencia desde la URL
@@ -146,6 +150,19 @@ function FirearmsPage() {
   }
 
   const handleApplyClick = () => {
+    // Verificar autenticación
+    if (!isAuthenticated()) {
+      alert('Debes iniciar sesión para solicitar una licencia.')
+      navigate('/login')
+      return
+    }
+
+    // Verificar personaje seleccionado
+    if (!selectedCharacter) {
+      alert('Debes seleccionar un personaje para solicitar una licencia.')
+      return
+    }
+
     setFormData({ ...formData, licenseType: selectedLicense?.code || '' })
     setShowForm(true)
     setTimeout(() => {
@@ -161,28 +178,86 @@ function FirearmsPage() {
     })
   }
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    console.log('Solicitud de licencia:', formData)
-    alert('Solicitud enviada con éxito. Nos pondremos en contacto pronto.')
+  const handleReferenceChange = (index, field, value) => {
+    const newReferences = [...formData.personalReferences]
+    newReferences[index][field] = value
     setFormData({
-      licenseType: '',
-      firstName: '',
-      lastName: '',
-      dateOfBirth: '',
-      address: '',
-      city: '',
-      zipCode: '',
-      phone: '',
-      email: '',
-      hasCurrentLicense: false,
-      currentLicenseNumber: '',
-      hasCriminalRecord: false,
-      criminalRecordDetails: ''
+      ...formData,
+      personalReferences: newReferences
     })
-    setShowForm(false)
-    setSelectedLicense(null)
-    navigate('/firearms')
+  }
+
+  const addReference = () => {
+    setFormData({
+      ...formData,
+      personalReferences: [...formData.personalReferences, { name: '', phone: '' }]
+    })
+  }
+
+  const removeReference = (index) => {
+    const newReferences = formData.personalReferences.filter((_, i) => i !== index)
+    setFormData({
+      ...formData,
+      personalReferences: newReferences
+    })
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    
+    try {
+      // Preparar datos completos para enviar
+      const applicationData = {
+        userId: user.id,
+        username: user.username,
+        characterId: selectedCharacter.discordId,
+        characterName: selectedCharacter.name,
+        licenseType: formData.licenseType,
+        
+        // IC Fields
+        reason: formData.reason,
+        currentOccupation: formData.currentOccupation,
+        personalReferences: formData.personalReferences,
+        passportPhotoUrl: formData.passportPhotoUrl,
+        paymentProofUrl: formData.paymentProofUrl,
+        
+        // OOC Fields
+        statsScreenshotUrl: formData.statsScreenshotUrl,
+        sanctionsScreenshotUrl: formData.sanctionsScreenshotUrl,
+        hasIllegalFactionLinks: formData.hasIllegalFactionLinks
+      }
+      
+      console.log('Enviando solicitud de licencia:', applicationData)
+      
+      const response = await api.post('/firearmLicenses', applicationData)
+      
+      console.log('Respuesta del servidor:', response.data)
+      
+      alert(`✅ Solicitud enviada con éxito!\n\nNúmero de solicitud: ${response.data.data.applicationNumber}\n\nNos pondremos en contacto pronto.`)
+      
+      // Resetear formulario
+      setFormData({
+        licenseType: '',
+        reason: '',
+        currentOccupation: '',
+        personalReferences: [
+          { name: '', phone: '' },
+          { name: '', phone: '' }
+        ],
+        passportPhotoUrl: '',
+        paymentProofUrl: '',
+        statsScreenshotUrl: '',
+        sanctionsScreenshotUrl: '',
+        hasIllegalFactionLinks: ''
+      })
+      setShowForm(false)
+      setSelectedLicense(null)
+      navigate('/firearms')
+    } catch (error) {
+      console.error('Error al enviar solicitud:', error)
+      const errorMessage = error.response?.data?.message || 'Error al enviar la solicitud. Por favor, intenta de nuevo.'
+      alert(`❌ Error: ${errorMessage}`)
+    }
   }
 
   return (
@@ -277,168 +352,220 @@ function FirearmsPage() {
             </div>
 
             <form className="firearms-application-form" onSubmit={handleSubmit}>
-              <div className="form-section">
-                <h3>Información Personal</h3>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="firstName">Nombre *</label>
-                    <input
-                      type="text"
-                      id="firstName"
-                      name="firstName"
-                      value={formData.firstName}
-                      onChange={handleInputChange}
-                      required
-                    />
+              {/* Información del Solicitante (Solo lectura) */}
+              <div className="form-section applicant-info">
+                <h3>📋 Información del Solicitante</h3>
+                <div className="info-display">
+                  <div className="info-item">
+                    <label>Usuario de Discord:</label>
+                    <span>{user?.username || 'N/A'}</span>
                   </div>
-                  <div className="form-group">
-                    <label htmlFor="lastName">Apellido *</label>
-                    <input
-                      type="text"
-                      id="lastName"
-                      name="lastName"
-                      value={formData.lastName}
-                      onChange={handleInputChange}
-                      required
-                    />
+                  <div className="info-item">
+                    <label>Personaje:</label>
+                    <span>
+                      {selectedCharacter?.characterName 
+                        ? `${selectedCharacter.characterName} ${selectedCharacter.characterLastName || ''}`.trim()
+                        : selectedCharacter?.name || 'N/A'}
+                    </span>
                   </div>
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="dateOfBirth">Fecha de Nacimiento *</label>
-                    <input
-                      type="date"
-                      id="dateOfBirth"
-                      name="dateOfBirth"
-                      value={formData.dateOfBirth}
-                      onChange={handleInputChange}
-                      required
-                    />
+                  <div className="info-item">
+                    <label>Tipo de Licencia:</label>
+                    <span className="license-badge">{formData.licenseType}</span>
                   </div>
-                  <div className="form-group">
-                    <label htmlFor="phone">Teléfono *</label>
-                    <input
-                      type="tel"
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      placeholder="(555) 123-4567"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="email">Correo Electrónico *</label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    required
-                  />
+                  {selectedCharacter?.dateOfBirth && (
+                    <div className="info-item">
+                      <label>Fecha de Nacimiento:</label>
+                      <span>{new Date(selectedCharacter.dateOfBirth).toLocaleDateString('es-ES')}</span>
+                    </div>
+                  )}
+                  {selectedCharacter?.gender && (
+                    <div className="info-item">
+                      <label>Género:</label>
+                      <span>{selectedCharacter.gender}</span>
+                    </div>
+                  )}
+                  {selectedCharacter?.phoneNumber && (
+                    <div className="info-item">
+                      <label>Teléfono:</label>
+                      <span>{selectedCharacter.phoneNumber}</span>
+                    </div>
+                  )}
+                  {selectedCharacter?.address && (
+                    <div className="info-item">
+                      <label>Dirección:</label>
+                      <span>{selectedCharacter.address}</span>
+                    </div>
+                  )}
+                  {selectedCharacter?.occupation && (
+                    <div className="info-item">
+                      <label>Ocupación Registrada:</label>
+                      <span>{selectedCharacter.occupation}</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <div className="form-section">
-                <h3>Dirección</h3>
+              {/* Campos IC (In Character) */}
+              <div className="form-section ic-section">
+                <h3>🎭 Información IC (In Character)</h3>
+                
                 <div className="form-group">
-                  <label htmlFor="address">Dirección *</label>
+                  <label htmlFor="reason">Razón de la Solicitud *</label>
+                  <textarea
+                    id="reason"
+                    name="reason"
+                    value={formData.reason}
+                    onChange={handleInputChange}
+                    rows="4"
+                    placeholder="Explique detalladamente por qué necesita esta licencia..."
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="currentOccupation">Ocupación Actual *</label>
                   <input
                     type="text"
-                    id="address"
-                    name="address"
-                    value={formData.address}
+                    id="currentOccupation"
+                    name="currentOccupation"
+                    value={formData.currentOccupation}
                     onChange={handleInputChange}
+                    placeholder="Ej: Mecánico, Comerciante, Guardia de Seguridad..."
                     required
                   />
                 </div>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="city">Ciudad *</label>
-                    <input
-                      type="text"
-                      id="city"
-                      name="city"
-                      value={formData.city}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="zipCode">Código Postal *</label>
-                    <input
-                      type="text"
-                      id="zipCode"
-                      name="zipCode"
-                      value={formData.zipCode}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
+                <div className="form-group">
+                  <label>Referencias Personales * (Mínimo 2)</label>
+                  {formData.personalReferences.map((ref, index) => (
+                    <div key={index} className="reference-row">
+                      <input
+                        type="text"
+                        placeholder="Nombre completo"
+                        value={ref.name}
+                        onChange={(e) => handleReferenceChange(index, 'name', e.target.value)}
+                        required
+                      />
+                      <input
+                        type="tel"
+                        placeholder="Número de teléfono"
+                        value={ref.phone}
+                        onChange={(e) => handleReferenceChange(index, 'phone', e.target.value)}
+                        required
+                      />
+                      {formData.personalReferences.length > 2 && (
+                        <button
+                          type="button"
+                          className="btn-remove-reference"
+                          onClick={() => removeReference(index)}
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    className="btn-add-reference"
+                    onClick={addReference}
+                  >
+                    + Agregar Referencia
+                  </button>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="passportPhotoUrl">URL - Fotografía Estilo Pasaporte *</label>
+                  <input
+                    type="url"
+                    id="passportPhotoUrl"
+                    name="passportPhotoUrl"
+                    value={formData.passportPhotoUrl}
+                    onChange={handleInputChange}
+                    placeholder="https://i.imgur.com/ejemplo.png"
+                    required
+                  />
+                  <small>Debe ser una foto de su cara estilo documento de identidad</small>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="paymentProofUrl">URL - Comprobante de Transferencia *</label>
+                  <input
+                    type="url"
+                    id="paymentProofUrl"
+                    name="paymentProofUrl"
+                    value={formData.paymentProofUrl}
+                    onChange={handleInputChange}
+                    placeholder="https://i.imgur.com/ejemplo.png"
+                    required
+                  />
+                  <small>Captura de pantalla del comprobante de pago</small>
                 </div>
               </div>
 
-              <div className="form-section">
-                <h3>Información Adicional</h3>
-                
-                <div className="form-group checkbox-group">
-                  <label>
-                    <input
-                      type="checkbox"
-                      name="hasCurrentLicense"
-                      checked={formData.hasCurrentLicense}
-                      onChange={handleInputChange}
-                    />
-                    ¿Posee actualmente alguna licencia de armas?
-                  </label>
+              {/* Campos OOC (Out of Character) */}
+              <div className="form-section ooc-section">
+                <h3>👤 Información OOC (Out of Character)</h3>
+
+                <div className="form-group">
+                  <label htmlFor="statsScreenshotUrl">URL - Captura /stats Completa *</label>
+                  <input
+                    type="url"
+                    id="statsScreenshotUrl"
+                    name="statsScreenshotUrl"
+                    value={formData.statsScreenshotUrl}
+                    onChange={handleInputChange}
+                    placeholder="https://i.imgur.com/ejemplo.png"
+                    required
+                  />
+                  <small>Captura de pantalla completa del comando /stats en el juego</small>
                 </div>
 
-                {formData.hasCurrentLicense && (
-                  <div className="form-group">
-                    <label htmlFor="currentLicenseNumber">Número de Licencia Actual</label>
-                    <input
-                      type="text"
-                      id="currentLicenseNumber"
-                      name="currentLicenseNumber"
-                      value={formData.currentLicenseNumber}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                )}
-
-                <div className="form-group checkbox-group">
-                  <label>
-                    <input
-                      type="checkbox"
-                      name="hasCriminalRecord"
-                      checked={formData.hasCriminalRecord}
-                      onChange={handleInputChange}
-                    />
-                    ¿Tiene antecedentes penales?
-                  </label>
+                <div className="form-group">
+                  <label htmlFor="sanctionsScreenshotUrl">URL - Captura Registro de Sanciones PCU *</label>
+                  <input
+                    type="url"
+                    id="sanctionsScreenshotUrl"
+                    name="sanctionsScreenshotUrl"
+                    value={formData.sanctionsScreenshotUrl}
+                    onChange={handleInputChange}
+                    placeholder="https://i.imgur.com/ejemplo.png"
+                    required
+                  />
+                  <small>Captura de pantalla completa de su historial de sanciones del PCU</small>
                 </div>
 
-                {formData.hasCriminalRecord && (
-                  <div className="form-group">
-                    <label htmlFor="criminalRecordDetails">Detalles de Antecedentes</label>
-                    <textarea
-                      id="criminalRecordDetails"
-                      name="criminalRecordDetails"
-                      value={formData.criminalRecordDetails}
-                      onChange={handleInputChange}
-                      rows="4"
-                    />
+                <div className="form-group radio-group">
+                  <label>¿Tiene personajes o está vinculado a alguna facción ilegal? *</label>
+                  <div className="radio-options">
+                    <label className="radio-option">
+                      <input
+                        type="radio"
+                        name="hasIllegalFactionLinks"
+                        value="yes"
+                        checked={formData.hasIllegalFactionLinks === 'yes'}
+                        onChange={handleInputChange}
+                        required
+                      />
+                      <span>Sí</span>
+                    </label>
+                    <label className="radio-option">
+                      <input
+                        type="radio"
+                        name="hasIllegalFactionLinks"
+                        value="no"
+                        checked={formData.hasIllegalFactionLinks === 'no'}
+                        onChange={handleInputChange}
+                        required
+                      />
+                      <span>No</span>
+                    </label>
                   </div>
-                )}
+                  <small>⚠️ Responda honestamente. Esta información será verificada.</small>
+                </div>
               </div>
 
               <div className="form-disclaimer">
-                <p>⚠️ <strong>Declaración:</strong> Certifico que toda la información proporcionada es verdadera y completa. Entiendo que cualquier declaración falsa puede resultar en la denegación de la licencia o en acciones legales.</p>
+                <p>⚠️ <strong>Declaración:</strong> Certifico que toda la información proporcionada es verdadera y completa. Entiendo que cualquier declaración falsa puede resultar en la denegación de la licencia o en acciones legales, además de posibles sanciones administrativas OOC.</p>
               </div>
 
               <div className="form-actions">

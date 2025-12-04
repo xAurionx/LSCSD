@@ -17,38 +17,63 @@ namespace LSCSD.Application.Services
 
         public async Task<FirearmLicense> CreateApplicationAsync(CreateFirearmLicenseDto dto)
         {
+            // Validaciones
+            if (string.IsNullOrWhiteSpace(dto.UserId) || string.IsNullOrWhiteSpace(dto.CharacterId))
+            {
+                throw new ArgumentException("UserId y CharacterId son requeridos");
+            }
+
+            if (dto.PersonalReferences == null || dto.PersonalReferences.Count < 2)
+            {
+                throw new ArgumentException("Se requieren al menos 2 referencias personales");
+            }
+
+            // Validar URLs (básico)
+            if (!IsValidUrl(dto.PassportPhotoUrl) || !IsValidUrl(dto.PaymentProofUrl) ||
+                !IsValidUrl(dto.StatsScreenshotUrl) || !IsValidUrl(dto.SanctionsScreenshotUrl))
+            {
+                throw new ArgumentException("Todas las URLs deben ser válidas");
+            }
+
             var application = new FirearmLicense
             {
-                FullName = dto.FullName,
-                DiscordId = dto.DiscordId,
-                DateOfBirth = dto.DateOfBirth,
-                PhoneNumber = dto.PhoneNumber,
-                Email = dto.Email,
-                Address = dto.Address,
-                Nationality = dto.Nationality,
-                IdNumber = dto.IdNumber,
-                IdExpiration = dto.IdExpiration,
-                BadgeNumber = dto.BadgeNumber,
+                UserId = dto.UserId,
+                Username = dto.Username,
+                CharacterId = dto.CharacterId,
+                CharacterName = dto.CharacterName,
                 LicenseType = dto.LicenseType,
-                CriminalRecord = dto.CriminalRecord,
-                MentalHealth = dto.MentalHealth,
-                SubstanceAbuse = dto.SubstanceAbuse,
-                DomesticViolence = dto.DomesticViolence,
+                
+                // IC Fields
                 Reason = dto.Reason,
-                Training = dto.Training,
-                Firearms = dto.Firearms,
-                References = dto.References,
-                Department = dto.Department,
-                Rank = dto.Rank,
-                YearsOfService = dto.YearsOfService,
-                Supervisor = dto.Supervisor,
+                CurrentOccupation = dto.CurrentOccupation,
+                PersonalReferences = dto.PersonalReferences.Select(r => new PersonalReference
+                {
+                    Name = r.Name,
+                    Phone = r.Phone
+                }).ToList(),
+                PassportPhotoUrl = dto.PassportPhotoUrl,
+                PaymentProofUrl = dto.PaymentProofUrl,
+                
+                // OOC Fields
+                StatsScreenshotUrl = dto.StatsScreenshotUrl,
+                SanctionsScreenshotUrl = dto.SanctionsScreenshotUrl,
+                HasIllegalFactionLinks = dto.HasIllegalFactionLinks,
+                
+                // Metadata
                 Status = "pending",
                 ApplicationNumber = GenerateApplicationNumber(),
-                Communications = "[]"
+                Communications = "[]",
+                CreatedAt = DateTime.UtcNow
             };
 
             await _licenseRepository.CreateAsync(application);
             return application;
+        }
+
+        private bool IsValidUrl(string url)
+        {
+            return Uri.TryCreate(url, UriKind.Absolute, out var uriResult) 
+                && (uriResult.Scheme == Uri.UriSchemeHttp || uriResult.Scheme == Uri.UriSchemeHttps);
         }
 
         public async Task<FirearmLicense?> GetApplicationByIdAsync(string id)
@@ -77,7 +102,7 @@ namespace LSCSD.Application.Services
         public async Task<List<FirearmLicense>> GetApplicationsByCharacterIdAsync(string characterId)
         {
             var allApplications = await _licenseRepository.GetAllAsync();
-            return allApplications.Where(a => a.DiscordId == characterId).ToList();
+            return allApplications.Where(a => a.CharacterId == characterId).ToList();
         }
 
         public async Task<FirearmLicense?> UpdateApplicationStatusAsync(string id, UpdateFirearmLicenseStatusDto dto)
