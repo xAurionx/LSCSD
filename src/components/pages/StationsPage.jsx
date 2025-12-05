@@ -42,16 +42,17 @@ const stations = [
   },
   {
     id: 4,
-    name: 'Instalaciones del SEB',
+    name: 'Eugene Biskarrat Regional Training Center',
     image: '/assets/seb-sheriff.png',
-    commander: 'Comandante James Mitchell',
+    commander: 'Division Chief Timothy P. Gerrity',
     divisions: [
-      'SWAT',
-      'Negociación de Crisis',
-      'Unidad Táctica',
-      'Entrenamiento Especial'
+      'SED (SWAT)',
+      'CSD (K9)',
+      'ESD',
+      'BOMB SQUAD',
+      'HAZMAT'
     ],
-    description: 'Las Instalaciones del SEB (Special Enforcement Bureau) albergan las unidades de élite del departamento. Esta instalación de alta seguridad es el hogar de nuestro equipo SWAT y unidades tácticas especiales. Los oficiales aquí reciben entrenamiento avanzado y están equipados para responder a las situaciones más peligrosas y complejas que enfrenta el condado.'
+    description: 'La Special Enforcement Bureau (SEB) fue fundada en 1958, inicialmente bajo el nombre de Special Enforcement Detail (SED). Su creación respondió a la necesidad de contar con una unidad especialmente entrenada para responder a protestas, disturbios civiles y situaciones de desorden público que superaban las capacidades de las unidades convencionales. Con el paso de las décadas, el SEB evolucionó hasta convertirse en una de las unidades tácticas, de rescate y apoyo técnico más avanzadas del país. Actualmente, forma parte esencial del Los Santos County Sheriff’s Department (LSSD), brindando apoyo táctico, antiterrorista, de rescate y de respuesta especializada en todo el condado. La misión del SEB es salvaguardar vidas, restaurar el orden y mantener la seguridad pública mediante tácticas avanzadas, planificación estratégica y una coordinación interdepartamental precisa.'
   }
 ]
 
