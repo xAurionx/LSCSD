@@ -631,4 +631,35 @@ function getDefaultSocialPosts(platform) {
   return platform === 'instagram' ? instagram : twitter
 }
 
+// Discord Bot API
+export const discordAPI = {
+  sendDirectMessage: async (discordId, message) => {
+    try {
+      const response = await apiClient.post('/discord/send-message', {
+        discordId,
+        message
+      })
+      return response.data
+    } catch (error) {
+      console.error('Error sending Discord message:', error)
+      throw error
+    }
+  },
+
+  sendEmbedMessage: async (discordId, title, description, color = '5865F2') => {
+    try {
+      const response = await apiClient.post('/discord/send-embed', {
+        discordId,
+        title,
+        description,
+        color
+      })
+      return response.data
+    } catch (error) {
+      console.error('Error sending Discord embed:', error)
+      throw error
+    }
+  }
+}
+
 export default apiClient

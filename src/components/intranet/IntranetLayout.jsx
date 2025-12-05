@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext'
+import { firearmLicensesAPI } from '../../services/api'
 import IntranetDashboard from './IntranetDashboard'
 import FirearmsSection from './FirearmsSection'
 import RanksSection from './RanksSection'
@@ -12,30 +14,64 @@ import FormSubmissionsSection from './FormSubmissionsSection'
 import '../../styles/intranet/IntranetLayout.css'
 
 function IntranetLayout() {
-  // Simulación de autenticación - más adelante conectar con sistema real
-  const [isAuthenticated] = useState(true) // Cambiar a false para probar redirect
+  const { user, selectedCharacter, logout } = useAuth()
   const [activeSection, setActiveSection] = useState('dashboard')
   const [showFirearmsSubmenu, setShowFirearmsSubmenu] = useState(false)
   const [selectedLicenseType, setSelectedLicenseType] = useState(null)
+  const [pendingCounts, setPendingCounts] = useState({
+    total: 0,
+    pf: 0,
+    ccw: 0,
+    gc: 0,
+    'leo-ccw': 0,
+    hl: 0
+  })
   const navigate = useNavigate()
 
   // Si no está autenticado, redirigir a inicio
-  if (!isAuthenticated) {
+  if (!user) {
     return <Navigate to="/" replace />
   }
 
+  // Cargar conteos de solicitudes pendientes
+  useEffect(() => {
+    const loadPendingCounts = async () => {
+      try {
+        console.log('Cargando conteos de solicitudes pendientes...')
+        const pendingApplications = await firearmLicensesAPI.getByStatus('pending')
+        console.log('Solicitudes pendientes recibidas:', pendingApplications)
+        
+        const counts = {
+          total: pendingApplications.length,
+          pf: pendingApplications.filter(app => app.licenseType?.toLowerCase() === 'pf').length,
+          ccw: pendingApplications.filter(app => app.licenseType?.toLowerCase() === 'ccw').length,
+          gc: pendingApplications.filter(app => app.licenseType?.toLowerCase() === 'gc').length,
+          'leo-ccw': pendingApplications.filter(app => app.licenseType?.toLowerCase() === 'leo-ccw').length,
+          hl: pendingApplications.filter(app => app.licenseType?.toLowerCase() === 'hl').length
+        }
+        
+        console.log('Conteos calculados:', counts)
+        setPendingCounts(counts)
+      } catch (error) {
+        console.error('Error al cargar conteos de solicitudes:', error)
+        // Mantener conteos en 0 en caso de error
+      }
+    }
+
+    loadPendingCounts()
+    
+    // Recargar cada 30 segundos
+    const interval = setInterval(loadPendingCounts, 30000)
+    return () => clearInterval(interval)
+  }, [])
+
   const handleLogout = () => {
-    // Aquí se implementará la lógica de cierre de sesión
-    // Por ahora redirige al inicio
+    logout()
     navigate('/')
   }
 
   const handleFirearmsClick = () => {
     setShowFirearmsSubmenu(!showFirearmsSubmenu)
-    if (!showFirearmsSubmenu) {
-      setActiveSection('firearms')
-      setSelectedLicenseType(null)
-    }
   }
 
   const handleLicenseTypeClick = (licenseType) => {
@@ -107,7 +143,7 @@ function IntranetLayout() {
             >
               <i className="fas fa-gun"></i>
               <span>Licencias de Armas</span>
-              <span className="badge">12</span>
+              {pendingCounts.total > 0 && <span className="badge">{pendingCounts.total}</span>}
               <i className={`fas fa-chevron-${showFirearmsSubmenu ? 'down' : 'right'} submenu-arrow`}></i>
             </button>
             
@@ -119,7 +155,7 @@ function IntranetLayout() {
                 >
                   <i className="fas fa-circle"></i>
                   <span>Licencia PF</span>
-                  <span className="badge-small">3</span>
+                  {pendingCounts.pf > 0 && <span className="badge-small">{pendingCounts.pf}</span>}
                 </button>
                 <button 
                   className={selectedLicenseType === 'ccw' ? 'active' : ''}
@@ -127,7 +163,7 @@ function IntranetLayout() {
                 >
                   <i className="fas fa-circle"></i>
                   <span>Licencia CCW</span>
-                  <span className="badge-small">5</span>
+                  {pendingCounts.ccw > 0 && <span className="badge-small">{pendingCounts.ccw}</span>}
                 </button>
                 <button 
                   className={selectedLicenseType === 'gc' ? 'active' : ''}
@@ -135,7 +171,7 @@ function IntranetLayout() {
                 >
                   <i className="fas fa-circle"></i>
                   <span>Licencia GC</span>
-                  <span className="badge-small">2</span>
+                  {pendingCounts.gc > 0 && <span className="badge-small">{pendingCounts.gc}</span>}
                 </button>
                 <button 
                   className={selectedLicenseType === 'leo-ccw' ? 'active' : ''}
@@ -143,7 +179,7 @@ function IntranetLayout() {
                 >
                   <i className="fas fa-circle"></i>
                   <span>Licencia LEO CCW</span>
-                  <span className="badge-small">1</span>
+                  {pendingCounts['leo-ccw'] > 0 && <span className="badge-small">{pendingCounts['leo-ccw']}</span>}
                 </button>
                 <button 
                   className={selectedLicenseType === 'hl' ? 'active' : ''}
@@ -151,7 +187,7 @@ function IntranetLayout() {
                 >
                   <i className="fas fa-circle"></i>
                   <span>Licencia HL</span>
-                  <span className="badge-small">1</span>
+                  {pendingCounts.hl > 0 && <span className="badge-small">{pendingCounts.hl}</span>}
                 </button>
               </div>
             )}
@@ -230,11 +266,22 @@ function IntranetLayout() {
           <h1>{getSectionTitle(activeSection)}</h1>
           <div className="topbar-user">
             <div className="user-avatar-placeholder">
-              <i className="fas fa-user-circle"></i>
+              {user.avatar ? (
+                <img src={user.avatar} alt={user.username} />
+              ) : (
+                <i className="fas fa-user-circle"></i>
+              )}
             </div>
             <div className="user-info">
-              <span className="user-name">John Doe</span>
-              <span className="user-rank">Sheriff</span>
+              <span className="user-name">
+                {selectedCharacter 
+                  ? `${selectedCharacter.characterName || selectedCharacter.name} ${selectedCharacter.characterLastName || ''}`.trim()
+                  : user.username
+                }
+              </span>
+              <span className="user-rank">
+                {selectedCharacter?.rank || 'Sin Rango'}
+              </span>
             </div>
           </div>
         </div>

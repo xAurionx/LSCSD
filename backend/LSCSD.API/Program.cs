@@ -57,6 +57,7 @@ builder.Services.AddScoped<INewsArticleService, NewsArticleService>();
 builder.Services.AddScoped<IFirearmLicenseService, FirearmLicenseService>();
 builder.Services.AddScoped<IDynamicFormService, DynamicFormService>();
 builder.Services.AddScoped<ICharacterService, CharacterService>();
+builder.Services.AddScoped<IDiscordBotService, DiscordBotService>();
 
 // Add JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key not configured");

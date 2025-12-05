@@ -13,6 +13,8 @@ namespace LSCSD.Application.Interfaces
         Task<List<FirearmLicense>> GetApplicationsByCharacterIdAsync(string characterId);
         Task<FirearmLicense?> UpdateApplicationStatusAsync(string id, UpdateFirearmLicenseStatusDto dto);
         Task<FirearmLicense?> AddCommunicationAsync(string id, AddCommunicationDto dto);
+        Task<FirearmLicense?> AddCommunicationAsync(string id, string message, string messageType, string sender);
+        Task<FirearmLicense?> GetActiveApplicationByDiscordIdAsync(string discordId);
         Task<bool> DeleteApplicationAsync(string id);
     }
 }

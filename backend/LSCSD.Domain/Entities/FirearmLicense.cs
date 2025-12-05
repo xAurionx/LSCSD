@@ -11,6 +11,9 @@ namespace LSCSD.Domain.Entities
         [BsonElement("username")]
         public string Username { get; set; } = string.Empty;
 
+        [BsonElement("discordId")]
+        public string DiscordId { get; set; } = string.Empty;
+
         [BsonElement("characterId")]
         public string CharacterId { get; set; } = string.Empty;
 
@@ -53,6 +56,9 @@ namespace LSCSD.Domain.Entities
         [BsonElement("applicationNumber")]
         public string ApplicationNumber { get; set; } = string.Empty;
 
+        [BsonElement("submissionDate")]
+        public DateTime SubmissionDate { get; set; } = DateTime.UtcNow;
+
         [BsonElement("reviewedBy")]
         public string? ReviewedBy { get; set; }
 
@@ -71,9 +77,6 @@ namespace LSCSD.Domain.Entities
         // Mensajes/Comunicaciones (JSON string)
         [BsonElement("communications")]
         public string Communications { get; set; } = "[]";
-
-        [BsonElement("createdAt")]
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 
     // Clase para referencias personales

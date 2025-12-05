@@ -93,19 +93,20 @@
 }
 
 .nav-section button span:not(.badge) {
-  flex: 1;
   text-align: left;
 }
 
 .nav-section button .badge {
   background: #dc3545;
   color: white;
-  font-size: 0.75rem;
-  padding: 3px 8px;
-  border-radius: 12px;
-  font-weight: 700;
-  min-width: 20px;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 600;
+  display: inline-block;
   text-align: center;
+  line-height: 1;
+  margin-left: auto;
 }
 
 /* Submenu */
@@ -155,6 +156,7 @@
   transition: all 0.3s ease;
   border-left: 3px solid transparent;
   position: relative;
+  width: 100%;
 }
 
 .submenu button:hover {
@@ -191,18 +193,15 @@
 .submenu button .badge-small {
   background: #4a6b2c;
   color: white;
-  font-size: 0.7rem;
-  padding: 3px 8px;
-  border-radius: 12px;
-  font-weight: 700;
-  min-width: 22px;
-  max-width: 40px;
+  font-size: 0.65rem;
+  padding: 2px 5px;
+  border-radius: 8px;
+  font-weight: 600;
+  display: inline-block;
   text-align: center;
   flex-shrink: 0;
+  line-height: 1;
   margin-left: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .submenu button.active .badge-small {

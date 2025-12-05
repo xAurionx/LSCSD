@@ -9,10 +9,14 @@ namespace LSCSD.Application.Services
     public class FirearmLicenseService : IFirearmLicenseService
     {
         private readonly IRepository<FirearmLicense> _licenseRepository;
+        private readonly IRepository<User> _userRepository;
 
-        public FirearmLicenseService(IRepository<FirearmLicense> licenseRepository)
+        public FirearmLicenseService(
+            IRepository<FirearmLicense> licenseRepository,
+            IRepository<User> userRepository)
         {
             _licenseRepository = licenseRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<FirearmLicense> CreateApplicationAsync(CreateFirearmLicenseDto dto)
@@ -39,6 +43,7 @@ namespace LSCSD.Application.Services
             {
                 UserId = dto.UserId,
                 Username = dto.Username,
+                DiscordId = string.Empty, // Se poblará cuando se consulte
                 CharacterId = dto.CharacterId,
                 CharacterName = dto.CharacterName,
                 LicenseType = dto.LicenseType,
@@ -78,31 +83,64 @@ namespace LSCSD.Application.Services
 
         public async Task<FirearmLicense?> GetApplicationByIdAsync(string id)
         {
-            return await _licenseRepository.GetByIdAsync(id);
+            var application = await _licenseRepository.GetByIdAsync(id);
+            if (application != null)
+            {
+                await EnrichWithUserDiscordIdAsync(application);
+            }
+            return application;
         }
 
         public async Task<List<FirearmLicense>> GetAllApplicationsAsync()
         {
             var applications = await _licenseRepository.GetAllAsync();
-            return applications.ToList();
+            var list = applications.ToList();
+            await EnrichAllWithUserDiscordIdAsync(list);
+            return list;
         }
 
         public async Task<List<FirearmLicense>> GetApplicationsByTypeAsync(string licenseType)
         {
             var allApplications = await _licenseRepository.GetAllAsync();
-            return allApplications.Where(a => a.LicenseType.Equals(licenseType, StringComparison.OrdinalIgnoreCase)).ToList();
+            var list = allApplications.Where(a => a.LicenseType.Equals(licenseType, StringComparison.OrdinalIgnoreCase)).ToList();
+            await EnrichAllWithUserDiscordIdAsync(list);
+            return list;
         }
 
         public async Task<List<FirearmLicense>> GetApplicationsByStatusAsync(string status)
         {
             var allApplications = await _licenseRepository.GetAllAsync();
-            return allApplications.Where(a => a.Status.Equals(status, StringComparison.OrdinalIgnoreCase)).ToList();
+            var list = allApplications.Where(a => a.Status.Equals(status, StringComparison.OrdinalIgnoreCase)).ToList();
+            await EnrichAllWithUserDiscordIdAsync(list);
+            return list;
         }
 
         public async Task<List<FirearmLicense>> GetApplicationsByCharacterIdAsync(string characterId)
         {
             var allApplications = await _licenseRepository.GetAllAsync();
-            return allApplications.Where(a => a.CharacterId == characterId).ToList();
+            var list = allApplications.Where(a => a.CharacterId == characterId).ToList();
+            await EnrichAllWithUserDiscordIdAsync(list);
+            return list;
+        }
+
+        private async Task EnrichWithUserDiscordIdAsync(FirearmLicense application)
+        {
+            if (!string.IsNullOrEmpty(application.UserId))
+            {
+                var user = await _userRepository.GetByIdAsync(application.UserId);
+                if (user != null)
+                {
+                    application.DiscordId = user.DiscordId;
+                }
+            }
+        }
+
+        private async Task EnrichAllWithUserDiscordIdAsync(List<FirearmLicense> applications)
+        {
+            foreach (var app in applications)
+            {
+                await EnrichWithUserDiscordIdAsync(app);
+            }
         }
 
         public async Task<FirearmLicense?> UpdateApplicationStatusAsync(string id, UpdateFirearmLicenseStatusDto dto)
@@ -164,6 +202,66 @@ namespace LSCSD.Application.Services
 
             await _licenseRepository.UpdateAsync(id, application);
             return application;
+        }
+
+        public async Task<FirearmLicense?> AddCommunicationAsync(string id, string message, string messageType, string sender)
+        {
+            var dto = new AddCommunicationDto
+            {
+                Message = message,
+                MessageType = messageType,
+                Sender = sender
+            };
+            return await AddCommunicationAsync(id, dto);
+        }
+
+        public async Task<FirearmLicense?> GetActiveApplicationByDiscordIdAsync(string discordId)
+        {
+            // 1. Buscar el usuario por Discord ID
+            var allUsers = await _userRepository.GetAllAsync();
+            var user = allUsers.FirstOrDefault(u => u.DiscordId == discordId);
+            
+            if (user == null)
+            {
+                return null; // No existe usuario con ese Discord ID
+            }
+            
+            // 2. Buscar solicitudes activas del usuario
+            var allApplications = await _licenseRepository.GetAllAsync();
+            
+            // Estados que permiten comunicación del usuario
+            var communicableStatuses = new[] { "correction", "claimed", "pending", "rectified", "approved" };
+            
+            var userApplications = allApplications
+                .Where(a => a.UserId == user.Id && communicableStatuses.Contains(a.Status.ToLower()))
+                .ToList();
+
+            if (!userApplications.Any())
+            {
+                return null;
+            }
+
+            // 3. Priorizar solicitudes en "correction" (que esperan respuesta del usuario)
+            var correctionApplication = userApplications
+                .FirstOrDefault(a => a.Status.ToLower() == "correction");
+
+            if (correctionApplication != null)
+            {
+                await EnrichWithUserDiscordIdAsync(correctionApplication);
+                return correctionApplication;
+            }
+
+            // 4. Si no hay en "correction", buscar la más reciente actualizada
+            var activeApplication = userApplications
+                .OrderByDescending(a => a.UpdatedAt ?? a.SubmissionDate)
+                .FirstOrDefault();
+
+            if (activeApplication != null)
+            {
+                await EnrichWithUserDiscordIdAsync(activeApplication);
+            }
+
+            return activeApplication;
         }
 
         public async Task<bool> DeleteApplicationAsync(string id)

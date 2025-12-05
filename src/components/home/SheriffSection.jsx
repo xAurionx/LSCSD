@@ -21,13 +21,10 @@ function SheriffSection() {
           <div className="sheriff-info">
             <h2>SHERIFF ROWAN CONSTABLE</h2>
             <p>
-              El Sheriff Rowan Constable es el 35º Sheriff del Condado de Los 
-              Santos. El Sheriff Constable dirige el Departamento del Sheriff más 
-              grande de Estados Unidos, con casi 18 000 empleados juramentados y 
-              profesionales en plantilla.
+              Rowan Constable fue elegido como el 36.º Sheriff del Condado de Los Santos en el año 2024. Desde entonces, lidera el departamento del Sheriff más grande de los Estados Unidos, supervisando a casi 18,000 empleados entre personal juramentado y profesional.
             </p>
             <div className="sheriff-buttons">
-              <a href="#bio" className="btn-sheriff">
+              <a href="https://lscsd.gtaw.es/viewtopic.php?t=29" target="_blank" rel="noopener noreferrer" className="btn-sheriff">
                 BIOGRAFÍAS DEL PERSONAL EJECUTIVO
               </a>
             </div>

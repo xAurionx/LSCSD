@@ -38,6 +38,31 @@ namespace LSCSD.Application.DTOs
         public string? Nick { get; set; }
     }
 
+    // Discord Bot Message DTOs
+    public class SendDiscordMessageDto
+    {
+        public string DiscordId { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class SendDiscordEmbedDto
+    {
+        public string DiscordId { get; set; } = string.Empty;
+        public string? Title { get; set; }
+        public string? Description { get; set; }
+        public string? Color { get; set; } = "5865F2"; // Discord Blurple
+    }
+
+    public class ReceiveDiscordMessageDto
+    {
+        public string DiscordId { get; set; } = string.Empty;
+        public string DiscordUsername { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+        public string? MessageId { get; set; }
+        public string? ChannelId { get; set; }
+    }
+
     // Login Response
     public class LoginResponseDto
     {

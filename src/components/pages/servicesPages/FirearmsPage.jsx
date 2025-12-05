@@ -152,14 +152,24 @@ function FirearmsPage() {
   const handleApplyClick = () => {
     // Verificar autenticación
     if (!isAuthenticated()) {
-      alert('Debes iniciar sesión para solicitar una licencia.')
+      alert('❌ Debes iniciar sesión para solicitar una licencia.')
       navigate('/login')
       return
     }
 
     // Verificar personaje seleccionado
     if (!selectedCharacter) {
-      alert('Debes seleccionar un personaje para solicitar una licencia.')
+      alert('❌ Debes seleccionar un personaje para solicitar una licencia.\n\nPor favor, selecciona un personaje desde el menú de tu perfil.')
+      return
+    }
+
+    // Verificar que el personaje tenga nombre
+    const characterFullName = selectedCharacter.characterName 
+      ? `${selectedCharacter.characterName} ${selectedCharacter.characterLastName || ''}`.trim()
+      : selectedCharacter.name || ''
+    
+    if (!characterFullName) {
+      alert('❌ El personaje seleccionado no tiene un nombre válido.\n\nPor favor, selecciona otro personaje.')
       return
     }
 
@@ -205,13 +215,30 @@ function FirearmsPage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     
+    // Validar que hay un personaje seleccionado
+    if (!selectedCharacter) {
+      alert('❌ Error: Debes seleccionar un personaje antes de enviar la solicitud.')
+      return
+    }
+
+    // Validar que el personaje tiene nombre
+    const characterFullName = selectedCharacter.characterName 
+      ? `${selectedCharacter.characterName} ${selectedCharacter.characterLastName || ''}`.trim()
+      : selectedCharacter.name || ''
+    
+    if (!characterFullName) {
+      alert('❌ Error: El personaje seleccionado no tiene un nombre válido.')
+      return
+    }
+    
     try {
       // Preparar datos completos para enviar
       const applicationData = {
         userId: user.id,
         username: user.username,
-        characterId: selectedCharacter.discordId,
-        characterName: selectedCharacter.name,
+        discordId: user.discordId, // Discord ID del usuario
+        characterId: selectedCharacter.id || selectedCharacter.discordId,
+        characterName: characterFullName,
         licenseType: formData.licenseType,
         
         // IC Fields

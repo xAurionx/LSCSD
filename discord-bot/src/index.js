@@ -1,8 +1,9 @@
-import { Client, GatewayIntentBits, Collection, Events, ActivityType } from 'discord.js';
+import { Client, GatewayIntentBits, Collection, Events, ActivityType, Partials } from 'discord.js';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { readdirSync } from 'fs';
+import { createApiServer } from './api-server.js';
 
 dotenv.config();
 
@@ -18,7 +19,10 @@ const client = new Client({
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildPresences,
+    GatewayIntentBits.DirectMessages,
+    GatewayIntentBits.DirectMessageTyping,
   ],
+  partials: [Partials.Channel], // Necesario para DMs
 });
 
 // Colección de comandos
@@ -63,6 +67,9 @@ client.once(Events.ClientReady, (c) => {
   console.log(`\n🤖 Bot conectado como ${c.user.tag}`);
   console.log(`📊 Servidores: ${c.guilds.cache.size}`);
   console.log(`👥 Usuarios: ${c.guilds.cache.reduce((a, g) => a + g.memberCount, 0)}`);
+  
+  // Iniciar servidor HTTP API
+  createApiServer(c);
   
   // Establecer estado
   c.user.setPresence({
